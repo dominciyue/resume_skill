@@ -29,12 +29,19 @@ class DistributionTests(unittest.TestCase):
             first = path.read_bytes()
             self.assertEqual(first, build(Path(tmp)).read_bytes())
             checksum = (path.parent / "SHA256SUMS.txt").read_bytes()
-            self.assertEqual(checksum, f"{hashlib.sha256(first).hexdigest()}  {path.name}\n".encode())
+            page = path.with_name("offer-helper-lab.html")
+            self.assertEqual(checksum, "".join(
+                f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n"
+                for p in (path, page)).encode())
+            html = page.read_text(encoding="utf-8")
+            self.assertNotIn("<script src=", html)
+            for script in ("coach.js", "lab.js"):
+                self.assertIn((SKILL / "scripts" / script).read_text(encoding="utf-8"), html)
             with ZipFile(path) as archive:
                 self.assertIsNone(archive.testzip())
                 expected = {
                     f"offer-helper/{p.relative_to(SKILL).as_posix()}" for p in SKILL.rglob("*")
-                    if p.is_file() and p.suffix in {".md", ".html", ".py"}
+                    if p.is_file() and p.suffix in {".md", ".html", ".py", ".js"}
                 }
                 expected.add("offer-helper/LICENSE")
                 self.assertCountEqual(archive.namelist(), expected)

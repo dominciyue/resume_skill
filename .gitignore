@@ -4,4 +4,8 @@
 __pycache__/
 *.py[cod]
 offer-helper-data/
+offer-session-*.json
+offer-checkup.txt
+/project.json
+/offer-helper/skills/offer-helper/project.json
 .DS_Store

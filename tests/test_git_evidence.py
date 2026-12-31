@@ -113,3 +113,80 @@ class EvidenceTests(unittest.TestCase):
         self.run_cli("--author", "a", repo=child, ok=False)
         self.git("config", "remote.origin.promisor", "true")
         self.run_cli("--author", "a", ok=False)
+
+    def test_feature_only_range_does_not_change_current_branch(self):
+        self.git("switch", "-qc", "feature/course")
+        (self.repo / "src").mkdir()
+        (self.repo / "src/main.py").write_text(
+            "# Redis\n@app.get('/lookup')\ndef read():\n    return redis.get('private')\n",
+            encoding="utf-8")
+        self.git("add", ".")
+        self.git("commit", "-qm", "feat")
+        self.git("switch", "-q", "main")
+        report = self.run_cli("--author", "Reviewer", "--base", "main", "--ref", "feature/course")
+        self.assertEqual(report["examined"], 1)
+        self.assertEqual(report["base"], self.last)
+        self.assertEqual(self.git("branch", "--show-current"), "main")
+        self.assertEqual(report["project"]["locations"]["entrypoints"], ["src/main.py"])
+        change = report["candidate_sample"][0]["changes"][0]
+        self.assertEqual(change["added"], 4)
+        self.assertEqual([(i["topic"], i["line"]) for i in change["signals"]],
+                         [("entry", 2), ("cache", 4)])
+        self.assertEqual(change["hunks"][0]["after"], [1, 4])
+
+    def test_same_name_with_different_emails_remains_unresolved(self):
+        self.git("commit", "--allow-empty", "-qm", "new", "--author", "小林 <private2@example.com>")
+        report = self.run_cli("--author", "小林")
+        self.assertTrue(report["ambiguous_name"])
+        self.assertEqual(report["matches"], 2)
+        self.assertTrue(all(row["ambiguous_name"] for row in report["candidate_sample"]))
+
+    def test_project_only_excludes_credentials_and_build_outputs(self):
+        (self.repo / "vendor").mkdir()
+        for path in ("vendor/bundle.js", ".env", "real.ts", "real.test.ts", "package.json"):
+            (self.repo / path).write_text("private-content")
+        self.git("add", "-f", ".")
+        self.git("commit", "-qm", "demo")
+        report = self.run_cli()
+        self.assertEqual(report["identity"], "project_only")
+        self.assertFalse(report["candidate_sample"])
+        self.assertEqual(report["project_sample"][0]["excluded"], 2)
+        self.assertEqual(report["matches"], 0)
+        self.assertEqual(report["project"]["locations"]["tests"], ["real.test.ts"])
+        self.assertEqual(report["project"]["locations"]["manifests"], ["package.json"])
+        evidence = self.run_cli("--author", "Reviewer")["candidate_sample"][0]
+        self.assertEqual(evidence["excluded"], 2)
+        self.assertEqual(set(evidence["files"]), {"real.ts", "real.test.ts", "package.json"})
+
+    def test_unattributed_changes_paginate_separately_from_personal_matches(self):
+        self.commit("Other", "design.txt")
+        self.commit("Other", "main.py")
+        report = self.run_cli()
+        self.assertEqual(report["next_offset"], 3)
+        self.assertEqual(len(report["project_sample"]), 3)
+        more = self.run_cli("--offset", "3")
+        self.assertEqual(more["project_sample"][0]["commit"], self.first)
+        self.assertIsNone(more["next_offset"])
+        self.assertFalse(self.run_cli("--author", "Unmatched")["project_sample"])
+
+    def test_depth_two_discloses_shallow_parent_and_real_change(self):
+        copy = self.root / "depth2"
+        self.commit("小林", "latest.py")
+        self.git("clone", "-q", "--no-local", "--depth", "2", str(self.repo), str(copy))
+        data = self.run_cli("--author", "小林", "--author", "小林同学", repo=copy)
+        self.assertTrue(data["shallow"])
+        self.assertEqual(data["candidate_sample"][0]["files"], ["latest.py"])
+        self.assertEqual(data["candidate_sample"][1]["files_unavailable"], "shallow_boundary")
+
+    def test_ref_and_offset_validation(self):
+        for flag in ("--tags", "main..feature", ":/pattern"):
+            self.run_cli("--ref=" + flag, ok=False)
+        self.run_cli("--offset=-1", ok=False)
+        self.assertFalse(self.run_cli("--author", "小林", "--offset", "1")["candidate_sample"])
+        self.run_cli("--login", "x", ok=False)
+
+    def test_project_id_is_explicit_and_never_a_local_path(self):
+        self.assertEqual(self.run_cli("--project", "选课 A")["project_id"], "选课 A")
+        self.assertNotIn("project_id", self.run_cli())
+        for value in ("", "user@example.com", "C:\\Users\\student", "13812345678"):
+            self.run_cli("--project", value, ok=False)

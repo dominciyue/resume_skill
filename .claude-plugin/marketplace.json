@@ -10,7 +10,7 @@
     {
       "name": "offer-helper",
       "source": "./offer-helper",
-      "description": "中文求职助手。检查简历里经不起追问的表述，核对 GitHub 贡献，按岗位定制简历，围绕真实经历模拟面试和复练。",
+      "description": "为有项目经历的计算机专业学生准备实习与校招。核对 GitHub 和 PR，按证据改简历，围绕薄弱点换题复练。",
       "category": "productivity",
       "tags": ["resume", "job-search", "interview", "career", "chinese"]
     }

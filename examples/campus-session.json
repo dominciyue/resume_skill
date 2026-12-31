@@ -1,0 +1,24 @@
+{
+  "schema": "offer-session/1",
+  "demo": true,
+  "context": {"project": "选课实验", "role": "Java 后端", "stage": "实习", "version": "A"},
+  "resume": "独立上线选课系统，服务 200 名真实用户，接口 P99 降低 80%。\n在选课更新中校验版本号并检查受影响行数。",
+  "facts": [
+    {"type":"本人动作","text":"在三人课程项目中负责选课后端","source":"小组分工表第 2 行"},
+    {"type":"本人动作","text":"在选课更新中校验版本号并检查受影响行数","source":"本人说明与组内代码评审记录"},
+    {"type":"模拟测试","text":"课程报告显示本地压测 P99 降低 50%","source":"答辩报告表 2","basis":"同一接口，同一台机器，JMeter 200 线程，120ms → 60ms"},
+    {"type":"仅讨论","text":"参与选课重试策略讨论","source":"设计评审纪要"}
+  ],
+  "history": [
+    {
+      "context": {"project": "选课实验", "role": "Java 后端", "stage": "实习", "version": "A"},
+      "day": "2026-06-01", "topic": "concurrency", "level": 4, "variant": 0,
+      "result": "hint", "hinted": true, "note": "独立讲了版本校验，提示后才想起检查更新行数。"
+    },
+    {
+      "context": {"project": "选课实验", "role": "Java 后端", "stage": "实习", "version": "A"},
+      "day": "2026-06-02", "topic": "concurrency", "level": 4, "variant": 1,
+      "result": "gap", "hinted": false, "note": "说清了版本冲突，没解释失败请求如何结束。"
+    }
+  ]
+}
