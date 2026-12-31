@@ -30,6 +30,7 @@ const Coach = (() => {
   const same = (a, b) => ["project", "role", "stage", "version"].every(key => a[key] === b[key]);
 
   const claims = typeof module !== "undefined" && module.exports ? require("./claims.js") : ClaimChecks;
+  const jobs = typeof module !== "undefined" && module.exports ? require("./job.js") : JobReview;
   const {verifyDelta} = claims;
 
   // A source is an explicit, scoped statement. A SHA alone is never an assertion.
@@ -91,6 +92,8 @@ const Coach = (() => {
   function audit(input) {
     const ctx = context(input.context);
     const resume = text(input.resume, 12000);
+    const jd=text(input.jd??"",6000,true);
+    requireThat(!sensitive.test(jd),"请先删去 JD 中的联系方式、网址和敏感字段。");
     const raw = input.facts ?? [];
     requireThat(Array.isArray(raw) && raw.length <= 100, "每次最多核对 100 条材料。");
     const facts = raw.map((f, i) => prepareFact(f, i, ctx));
@@ -139,13 +142,15 @@ const Coach = (() => {
     });
     requireThat(rows.length, "请先贴出要检查的简历原句。");
     // Assemble exclusively from confirmed inputs. Keep trace IDs out of the copyable text.
-    const draft = disputed ? [] : ready.filter((f, i) =>
+    let draft = disputed ? [] : ready.filter((f, i) =>
       ready.findIndex(x => norm(x.text) === norm(f.text)) === i).map(f => ({id:f.id, text:f.text, source:f.source}));
+    const job=jd ? jobs.analyze(jd,resume,disputed?[]:ready,draft) : null;
+    if(job) draft=job.order.map(id=>draft.find(d=>d.id===id));
     const priority = rows.slice().sort((a,b) => "高中低".indexOf(a.risk) - "高中低".indexOf(b.risk));
     const topics = unique([...priority.filter(r=>r.issues.length).map(r=>r.topic),
       ...priority.flatMap(r => r.issues.map(i=>i.topic)),
       ...ready.flatMap(f => topicsFor(f.text)), ...rows.flatMap(r => topicsFor(r.text)), "architecture"]);
-    return {context:ctx, facts, rows, draft, topics, counts:Object.fromEntries(
+    return {context:ctx, facts, rows, draft, topics, ...(job?{job}:{}), counts:Object.fromEntries(
       [..."高中低"].map(risk => [risk, rows.filter(r => r.risk === risk).length]))};
   }
   function topicsFor(s) {
@@ -248,18 +253,59 @@ const Coach = (() => {
 
   // A probe tests one claim in the latest answer. It never marks that answer correct.
   const probes = {
+    loadTime: [/(?:并发|负载|流量|请求量).{0,24}(?:耗时|延迟|响应时间)|(?:耗时|延迟|响应时间).{0,24}(?:并发|负载|流量|请求量)/, "怎样验证负载变化后同一操作的耗时是否符合刚才的判断？"],
+    compatibility: [/(?:所有|各类|手机|不同|多种|缩小|换).{0,8}浏览器|机型|手机端|多端|不同尺寸|兼容性|响应式布局|所有设备/, "假设换一种设备，怎样验证刚才描述的页面行为？"],
+    comparison: [/(?:工作点|同一阈值).{0,45}(?:同时|两项|两组|一起)|(?:误报|漏报|漏检|误检|精确率|召回率).{0,32}(?:同时|一起|也|又).{0,14}(?:误报|漏报|漏检|误检|精确率|召回率)/, "怎样判断这两项结果能否在同一条件下成立？"],
+    restart: [/重启|重开|断点续|断点恢复|保留进度|丢进度|恢复执行|续跑/, "如果进程中断后重新启动，怎样确定任务会从哪里继续？"],
+    pipeline: [/(?:检测|识别|召回|检索|局部|上游).{0,40}(?:等于|代表|说明|证明|所以|最终|下游|一定|肯定|就能)/, "你用什么最终任务的结果来检验上游这一步的改善？"],
+    aggregate: [/(?:一次|一条|一组|一笔|一个|单次|个别).{0,40}(?:整体|总体|平均|成本|成功率|全部|百分之百|稳定)|(?:成功率|准确率|稳定性).{0,15}(?:提高|提升|改善)/, "要判断整体表现是否变化，你会拿哪两组结果做对照？"],
+    cost: [/成本|费用|开销|计费|省钱/, "按同一批任务计算，实际消耗能从哪项记录核对？"],
+    stream: [/首(?:段|块|个字)|第一(?:次显示|段|块)|断流|流式|流结束|逐字显示/, "如果只收到前半段内容，你依据什么判断这次响应已经完整结束？"],
+    contract: [/接口文档|接口约定|字段.{0,8}(?:一致|匹配)|返回格式|契约|响应体/, "怎样用一次实际请求的返回内容检验你的判断？"],
+    sideEffect: [/(?:CAS|状态机|事务|原子操作|锁).{0,52}(?:调用|发出|外部|支付|发送|扣款)|重复投递|重复消费/i, "假设外部请求已发出但本地进程随即退出，重做时会发生什么？"],
+    sample: [/挑出|挑选|选出.{0,8}样|个例|几个例|用户都|所有用户|样例|样本.{0,8}(?:代表|外推)/, "这些例子是怎样选出来代表目标人群的？"],
     capacity: [/计划|预计|预估|规划|需求|估算|设计容量/, "你说的这个目标，实际运行时有哪条记录可以对照？"],
     simulation: [/仿真|模拟器|真机|实机/, "要判断实际设备上的表现，能查到哪一次设备端的任务结果？"],
     dataset: [/训练集|测试集|验证集|榜单|竞赛成绩|另一个实验/, "这个结果对应的那批样本来自哪一次评估？"],
-    execution: [/(?:测试|用例|单测|断言).{0,22}(?:通过|跑过|肯定|证明|全绿)|全(?:部)?跑通/, "你指的是当前版本的哪一次执行结果？"],
+    execution: [/(?:测试|用例|单测|断言).{0,22}(?:通过|跑过|肯定|证明|全绿)|全(?:部)?跑通/, "怎样核实当前版本的测试是否通过？"],
+    delivery: [/(?:页面|按钮|前端|界面|演示|能点).{0,46}(?:上线|后台|后端|打通|链路|成功)|已经上线/, "从一次实际操作中，哪条记录能说明请求最终到达了哪一步？"],
     across: [/跨(?:机器|实例|进程|节点)|多(?:个)?(?:进程|节点|实例)|两台|另一(?:台|个实例)|每个进程/, "假设两个实例同时首次收到请求，实际工作会执行几次？"],
     replay: [/查重|消息(?:编号|号|标识)|重复扣|幂等|重放/, "假设同一笔业务的两次请求交错进行，最终状态由哪一步决定？"],
     ownership: [/我(?:自己|本人|独立|主导|训练)|独自|都是我|我一个人|我写的|负责全部/, "你能用哪一项具体交付说明这部分工作属于你？"],
     rendering: [/SSR|服务端渲染|服务器生成|Markdown/i, "浏览器收到这份页面内容后，接下来会怎样处理它？"],
     efficiency: [/提速|效率|节省|降本|耗时|降低|提升|快了|翻倍|倍|百分点|[%％]/, "这个变化是用哪两次可比的观察算出来的？"],
-    recovery: [/忘了|不清楚|不会|不知道|没做过/, "回到你亲自操作的部分，最后能确认的一个现象是什么？"],
+    recovery: [/忘了|不清楚|(?:^|我|暂时|还)不会(?:答|做|解释|[。，！]|$)|不知道|没做过/, "回到你亲自操作的部分，最后能确认的一个现象是什么？"],
     evidence: [/.*/, "刚才的判断能用项目中的哪一项记录检验？"]
   };
+  const reviewSteps={
+    loadTime:"固定数据和操作，比较两档负载下同一口径的耗时，标明有没有实测。",
+    compatibility:"把观察过的设备与浏览器列出来，另选一种环境重复同一操作。",
+    comparison:"分别列出每项结果对应的数据、阈值和固定条件，再检查能否合并解读。",
+    restart:"画出中断时点，对照重启前后的任务状态，区分设计与实际记录。",
+    aggregate:"标出比较前后的样本范围、分母和失败案例，说明个例能证明什么。",
+    cost:"对齐工作量和计费单位，把重试等额外消耗算入同一口径。",
+    stream:"对照完整返回与中途断开两次记录，标出最后一个可确认的状态。",
+    contract:"选一个字段，把约定、真实返回与页面显示放在同一行比较。",
+    sideEffect:"画一条异常中断再重试的时序，分开数内部更新与外部调用。",
+    pipeline:"用同一组样本分别查看中间结果和最终任务结果。",
+    sample:"写下样本如何入选，再找一组未挑选的数据复核。",
+    delivery:"从界面操作沿同一次请求查到最后可确认的处理位置。",
+    capacity:"将预期容量和实测负载分列，只有实际记录能支持实绩。",
+    simulation:"分列模拟环境与设备记录，保留各自的任务和次数。",
+    dataset:"指明数据划分、评估版本和分母，避免跨实验替换。",
+    execution:"用同一版本的执行记录核对测试结果。",
+    across:"画出两个进程分别收到请求时，各自能看到的状态。",
+    replay:"把两次请求交错排列，指出最终状态在哪一步决定。",
+    ownership:"找一处本人交付，与同伴的工作分开说明。",
+    rendering:"对照初始响应和浏览器处理后的页面。",
+    efficiency:"取两次可比记录，核对测量条件、单位和方向。",
+    recovery:"从一个亲自观察过的现象开始，标出记不清的部分。",
+    evidence:"找一份能复核判断的记录，区分观察和推测。"
+  };
+  function reviewProbe(id) {
+    requireThat(own(probes,id),"请检查追问题目。");
+    return reviewSteps[id];
+  }
   function followUp(answer) {
     const note=text(answer,420);
     requireThat(!sensitive.test(note),"请删去回答中的联系方式和敏感字段。");
@@ -326,7 +372,7 @@ const Coach = (() => {
       .sort((a,b) => rank.indexOf(a.status) - rank.indexOf(b.status));
     return {...report, practice,...(input.answer ? {followUp:followUp(input.answer)} : {})};
   }
-  return {factTypes, bank, audit, plan, context, normalizeRecord, history, progress, same, topicsFor, followUp,
+  return {factTypes, bank, audit, plan, context, normalizeRecord, history, progress, same, topicsFor, followUp, reviewProbe,
           isSensitive: value=>sensitive.test(value), requiresConfirmation: source=>claims.codeOnly.test(source)};
 })();
 
