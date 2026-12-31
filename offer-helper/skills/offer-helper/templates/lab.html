@@ -96,6 +96,8 @@ footer{margin:22px 0 38px;padding-top:16px;border-top:1px solid var(--line);colo
 #anchor{font-size:14px;color:#d6eadc;overflow-wrap:anywhere}
 .dark button:not(.primary){color:var(--ink)}
 #qNote{min-height:110px}
+.fact input[type=checkbox]{width:auto;vertical-align:middle;margin-right:6px}
+#draft{white-space:pre-wrap}
 .hint{background:#31584c;padding:12px 15px;border-radius:12px}
 summary,.list,.row,.notice,.hint{overflow-wrap:anywhere}
 @media(max-width:820px){.layout{grid-template-columns:1fr}.wrap{width:92%}.panel{padding:19px}header .wrap{gap:7px}nav{gap:6px;justify-content:space-between;margin-bottom:16px}nav button{font-size:14px;padding:11px 3px}nav b{font-size:12px;margin-right:4px}.intro{padding:20px 0 12px}.actions{gap:6px}button{font-size:14px;padding:8px 12px}.fact .grid{grid-template-columns:1fr}.dark h2{font-size:21px}.logo{font-size:21px}.grid{gap:10px}.intro p{font-size:13px}#message{width:max-content}}
@@ -122,7 +124,8 @@ summary,.list,.row,.notice,.hint{overflow-wrap:anywhere}
 <div class="actions"><button class="primary" id="importGit">读取 Git 报告</button><button id="clearGit" hidden>移除报告</button></div>
 <details class="fine"><summary>怎么生成报告？</summary>
 <p>在解压后的 offer-helper 目录中运行，按实际情况替换示例值。使用公开链接时 Python 工具会访问 GitHub。</p>
-<p class="notice"><code>python scripts/git_evidence.py "/path/to/repo" --author "Git 显示名" --project "选课系统" &gt; project.json</code></p>
+<p class="notice"><code>python scripts/git_evidence.py "/path/to/repo" --author "Git 显示名" --project "选课系统" --focus "并发选课" &gt; project.json</code></p>
+<p>用 --focus 指定技术关键词，也可用 --path 指定仓库内的源文件。快照线索和提交记录分别展示。关键词只在本机匹配。</p>
 <p class="notice"><code>python scripts/git_evidence.py https://github.com/owner/repo/pull/1 --login username --project "选课系统" &gt; project.json</code></p>
 <p>支持 UTF-8 或 Windows PowerShell 生成的 UTF-16LE 文件。请勿把报告提交到公开仓库。</p>
 </details>
@@ -147,7 +150,7 @@ summary,.list,.row,.notice,.hint{overflow-wrap:anywhere}
 <div class="flex"><h2>有依据的改写稿</h2><button id="copy" class="fine">复制正文</button></div>
 <div class="result-text" id="draft"></div><div id="sources" class="fine"></div>
 </div>
-<small>只组合当前项目中可用的事实。同义改写也可能提示复核。不要把规则匹配当成背调结论。</small>
+<small>只组合当前项目可用的事实。等义匹配仅覆盖部分常见写法，保留原始证据用语。仓库线索需另行确认个人分工，测试结果需运行记录。</small>
 </div>
 <div class="panel stack">
 <div class="flex"><h2>逐句核对</h2><div class="metrics" id="counts"></div></div>
@@ -161,13 +164,18 @@ summary,.list,.row,.notice,.hint{overflow-wrap:anywhere}
 <div class="flex"><span class="label" id="qLabel"></span><button id="skip" class="fine">换个情境</button></div>
 <p id="anchor"></p><h2 id="prompt"></h2>
 <textarea id="qNote" maxlength="100" rows="3" aria-label="独立回答要点" placeholder="先口述，再写下你自己答出的要点，最多 100 字。不要写姓名、联系方式或内部信息。"></textarea>
+<div id="probeBox" class="stack" hidden>
+<span class="label">根据首答追问</span><h2 id="probeQuestion"></h2>
+<textarea id="probeNote" maxlength="100" rows="3" aria-label="追问回答要点" placeholder="写下补答，卡住也可以如实记录。首答已经保留。"></textarea>
+<small>补答单独保存。请按首次回答自评，追问后才补出的内容不计入首次独立表现。</small>
+</div>
 <div id="guide" hidden class="hint"></div>
-<div class="actions"><button id="reveal">看提示</button><button id="finish" class="primary">结束作答，开始自评</button></div>
+<div class="actions"><button id="probe">根据回答追问</button><button id="reveal">看提示</button><button id="finish" class="primary">结束作答，开始自评</button></div>
 <div id="ratings" hidden class="stack line">
 <h3>对照标准，按实际表现记录</h3><p id="criteria"></p>
 <div class="actions"><button data-result="independent" class="primary">独立答出</button><button data-result="hint">借助提示</button><button data-result="gap">还没说清</button></div>
 </div>
-<small>只记录完成自评的题。在本页看过提示或自评标准后，当天重新打开同一题会按用过提示处理。</small>
+<small>作答后或看提示时显示旧答案和练习建议。只记录完成自评的题。在本页看过提示或自评标准后，当天重新打开同一题会按用过提示处理。</small>
 </div>
 <div id="previous" class="panel stack"></div>
 </div>
@@ -177,7 +185,7 @@ summary,.list,.row,.notice,.hint{overflow-wrap:anywhere}
 <small>同一考点在不同日期、不同情境下连续独立答出，才标记为跨日变式已通过。这里只反映自评记录。</small></div>
 </div>
 </section>
-<footer class="flex"><span>离线运行 · 内容只留在当前页面，关闭前请按需导出。进度文件包含原句、事实与答题摘要。</span><span>offer-helper　/　1.2</span></footer>
+<footer class="flex"><span>离线运行 · 内容只留在当前页面，关闭前请按需导出。进度文件包含原句、事实与答题摘要。</span><span>offer-helper　/　1.3</span></footer>
 </main>
 <dialog id="settings"><form id="contextForm" class="stack">
 <h2 id="formTitle">编辑目标</h2><label class="field">项目代号<input id="projectName" required maxlength="50" placeholder="例如 选课系统"></label>
@@ -188,6 +196,7 @@ summary,.list,.row,.notice,.hint{overflow-wrap:anywhere}
 </form></dialog>
 <dialog id="examples"><div class="stack"><h2>用教学材料走一遍</h2><div id="sampleButtons" class="stack"></div><button data-close>取消</button></div></dialog>
 <input id="file" type="file" accept=".json,application/json" hidden><div id="message" role="status" hidden></div>
+<script src="../scripts/claims.js"></script>
 <script src="../scripts/coach.js"></script>
 <script src="../scripts/lab.js"></script>
 </body>

@@ -126,7 +126,18 @@
       select.setAttribute("aria-label","E"+(i+1)+" 材料类型");
       Coach.factTypes.forEach(t => select.add(new Option(t,t)));
       select.value=fact.type;
-      select.onchange = () => { fact.type=select.value; dirty=true; };
+      const confirmLine=el("label",undefined,"fine");
+      const check=el("input");
+      check.type="checkbox";
+      confirmLine.append(check," 我已对照分工或运行记录核实这条事实");
+      function updateConfirmation(reset) {
+        if(reset) {delete fact.attested;dirty=true;}
+        confirmLine.hidden=!Coach.requiresConfirmation(fact.source) || ["团队成果","待核实","有冲突"].includes(fact.type);
+        check.disabled=!fact.text.trim();
+        check.checked=!check.disabled && fact.attested===fact.text.trim();
+      }
+      check.onchange=()=>{fact.attested=check.checked?fact.text.trim():undefined;dirty=true;};
+      select.onchange = () => { fact.type=select.value; updateConfirmation(true); };
       top.append(el("b","E"+(i+1),"label"),select,button("移除",() => {
         if (fact.text && !confirm("从本次练习中移除这条事实？")) return;
         data.facts.splice(i,1); dirty=true; renderFacts();
@@ -135,12 +146,13 @@
         const f = el(key==="text"?"textarea":"input");
         f.value=fact[key] || ""; f.maxLength=key==="text"?420:key==="source"?220:240;
         f.placeholder=label; f.setAttribute("aria-label","E"+(i+1)+" "+label);
-        f.oninput=() => {fact[key]=f.value; dirty=true;};
+        f.oninput=() => {fact[key]=f.value; updateConfirmation(true);};
         return f;
       }
       const pair = div("grid");
       pair.append(field("source","来源，如 PR #18"),field("basis","数据口径 / 分工 / 基线"));
-      item.append(top,field("text","只写一项事实，保留限制条件"),pair);
+      item.append(top,field("text","只写一项事实，保留限制条件"),pair,confirmLine);
+      updateConfirmation(false);
       list.append(item);
     });
   }
@@ -190,7 +202,7 @@
     }
     for (const [risk,num] of Object.entries(plan.counts)) counts.append(el("span",risk+" "+num,"badge "+risk));
     $("report").disabled=false;
-    const draft=plan.draft.map(d=>d.text).join("；");
+    const draft=plan.draft.map(d=>d.text).join("\n");
     $("draft").textContent=draft || "暂不生成正文。请先补充可用事实，或解决矛盾。";
     $("copy").disabled=!draft;
     for (const f of plan.facts) {
@@ -201,7 +213,7 @@
       const card=div("row"), title=el("h3");
       title.append(el("span",row.risk,"badge "+row.risk),el("span",row.text));
       card.append(title);
-      if (!row.issues.length) card.append(el("p","已对应 "+row.evidence.join("、")+" 中的原句。","reason"));
+      if (row.match) card.append(el("p",row.evidence.join("、")+(row.match==="equivalent"?" · 常见等义写法，正文保留证据原句。":" · 与已核对原句一致。"),"reason"));
       for (const issue of row.issues) card.append(el("p",issue.reason,"reason"));
       card.append(button("练习追问 · "+Coach.bank[row.topic].name+" →",()=>{
         if (!canSwitch()) return;
@@ -252,6 +264,28 @@
     summary.append(el("p","本次检查 "+git.examined+" 条记录。"+(git.identity==="project_only"?"仅看项目，未核实个人身份。":"候选 "+git.matches+" 条，需核对实际分工。")+
       (flags.length?"注意　"+flags.join("、"):""),"notice"+(flags.length?" warn":"")));
     const leads = new Map();
+    if (p.leads) {
+      const snapshot=div("row");
+      snapshot.append(el("h3","指定版本中的实现与测试"),el("small",
+        p.leads.length?"优先匹配路径，余量抽查内容。请和下方作者、PR 改动分开核对。行号仅供阅读，不表示已执行。":"本次取样未命中。可改用仓库内文件名或 --path。"));
+      if(Number.isInteger(p.snapshot_files_checked)) snapshot.append(el("small","已抽查 "+p.snapshot_files_checked+" 个文件的内容。"));
+      for (const f of p.leads) {
+        const row=div("notice"), sha=git.head.slice(0,10);
+        const citation=[git.repo,sha,f.path].filter(Boolean).join(" ");
+        row.append(el("code",f.path),el("small",(f.kind==="test"?"测试":"实现")+
+          (f.skipped?" · 内容未读取":!f.signals.length?" · 仅路径匹配":"")));
+        for(const s of f.signals) {
+          const ref=citation+":"+s.line;
+          if(!leads.has(s.topic)&&leads.size<3) leads.set(s.topic,ref);
+          if(ref.length<=220) row.append(button(s.label+" L"+s.line+" · 待核实",()=>addFact(ref),"subtle fine"));
+          else row.append(el("small",s.label+" L"+s.line));
+        }
+        if(!f.signals.length && citation.length<=220) row.append(button("作为待核实来源",()=>addFact(citation),"subtle fine"));
+        snapshot.append(row);
+      }
+      if(p.leads_truncated) snapshot.append(el("small","未遍历全部文件内容。可用 --path 核对遗漏文件。"));
+      list.append(snapshot);
+    }
     for(const c of [...git.candidate_sample,...(git.project_sample||[])]) {
       const box=div("row"), sha=c.commit.slice(0,10);
       box.append(el("b",sha+"　"+c.date),el("small",[c.coauthor_trailer&&"有共同署名",c.files_unavailable&&"无法判断边界提交",c.files_truncated&&"文件列表有截断",c.excluded&&("已略过 "+c.excluded+" 个文件")].filter(Boolean).join("　")));
@@ -296,6 +330,11 @@
              parsed.project_id.length>50 || Coach.isSensitive(parsed.project_id))) ||
            !/^[a-f\d]{40,64}$/.test(parsed.head)) throw new Error("请选择 git_evidence.py 生成的项目报告。");
         const commits=[...parsed.candidate_sample,...(parsed.project_sample||[])];
+        const matches=parsed.project.leads??[];
+        if(!Array.isArray(matches) || matches.length>8 || matches.some(f=>typeof f?.path!=="string" ||
+          !["test","source"].includes(f.kind) || !Array.isArray(f.signals) || f.signals.length>24 ||
+          f.signals.some(s=>!Number.isInteger(s?.line)||s.line<1||typeof s.label!=="string"||
+            !Object.hasOwn(Coach.bank,s.topic)))) throw new Error("版本线索格式不正确。");
         if(commits.length>10 || commits.some(c=>!/^[a-f\d]{40,64}$/.test(c.commit) ||
             (c.changes||[]).length>20 || (c.changes||[]).some(f=>typeof f.path!=="string" ||
             !Array.isArray(f.signals||[]) || !Array.isArray(f.hunks||[])))) throw new Error("改动记录格式不正确。");
@@ -317,7 +356,7 @@
         const checked=Coach.audit({context:ctx,facts:parsed.facts,resume:parsed.resume||"空"});
         const records=Coach.history(parsed.history);
         const next={context:ctx,history:records,resume:parsed.resume,demo:parsed.demo===true,
-          facts:checked.facts.map(({type,text,source,basis,project})=>({type,text,source,basis,project}))};
+          facts:checked.facts.map(({type,text,source,basis,project,attested})=>({type,text,source,basis,project,attested}))};
         if(!replaceOK()) return;
         setData(next,records.length&&next.resume?"drill":"audit"); notify("已导入本地进度。");
       }
@@ -337,6 +376,8 @@
   function resetAnswer() {
     turn=null;
     $("qNote").value="";$("qNote").readOnly=false;
+    $("probeNote").value="";$("probeNote").readOnly=false;
+    $("probeBox").hidden=true;$("probe").hidden=false;
     $("guide").hidden=true;$("ratings").hidden=true;
     $("reveal").hidden=false;$("finish").hidden=false;
     document.querySelector("[data-result=independent]").disabled=false;
@@ -370,15 +411,22 @@
     last.replaceChildren(el("h2","同一考点的变化"));
     if(!item.last) last.append(el("p","当前岗位、阶段和简历版本下，还没有这个考点的记录。","muted"));
     for(const r of [item.previous,item.last].filter(Boolean)) {
-      last.append(el("p",r.day+"　情境 "+(r.variant+1)+" · "+outcome[r.result]+"　"+(r.note||"未附要点"),"row"));
+      last.append(el("p",r.day+"　情境 "+(r.variant+1)+" · "+outcome[r.result],"row"),el("small",r.note||"未附要点","review"));
     }
-    if(item.last) last.append(el("small","下一步　"+item.exercise));
+    if(item.last) last.append(el("small","下一步　"+item.exercise,"review"));
     $("tests").replaceChildren(...[...scoped].reverse().map(r=>{
       const n=div("row");
-      n.append(el("b",Coach.bank[r.topic].name+" · "+outcome[r.result]),el("small",r.day+" · 情境 "+(r.variant+1)+(r.note?"　"+r.note:"")));return n;
+      n.append(el("b",Coach.bank[r.topic].name+" · "+outcome[r.result]),el("small",r.day+" · 情境 "+(r.variant+1)));
+      if(r.note) n.append(el("small",r.note,"review"));
+      if(r.probe) n.append(el("small","追问　"+r.probe.question+"　补答　"+r.probe.note,"review"));
+      return n;
     }));
     if(!scoped.length) $("tests").append(el("small","尚未完成自评。"));
     $("undo").disabled=!scoped.length;
+    showReview(turn.hinted);
+  }
+  function showReview(visible) {
+    document.querySelectorAll(".review").forEach(n=>n.hidden=!visible);
   }
   $("undo").onclick=()=>{
     if(!canSwitch()||!confirm("撤销本版最近一次自评？")) return;
@@ -394,14 +442,32 @@
   $("reveal").onclick=()=>{
     seen.add(turnKey());
     turn.hinted=true;
+    showReview(true);
     $("guide").textContent=Coach.bank[selected].check;
     $("guide").hidden=false;$("reveal").hidden=true;
     document.querySelector("[data-result=independent]").disabled=true;
   };
+  $("probe").onclick=()=>run(()=>{
+    if(!$("qNote").value.trim()) return notify("请先填写首答要点，再根据回答追问。");
+    const follow=Coach.followUp($("qNote").value);
+    turn.probe={id:follow.id};
+    $("probeQuestion").textContent=follow.question;
+    $("qNote").readOnly=true;$("probe").hidden=true;$("probeBox").hidden=false;
+    $("probeNote").focus();
+  });
   $("finish").onclick=()=>{
     if(!$("qNote").value.trim()) {notify("请先写下要点，卡住时也可以填「暂时不会」。");return;}
     if(Coach.isSensitive($("qNote").value)){notify("请删去摘要中的联系方式和敏感字段。");return;}
+    if(turn.probe) {
+      const note=$("probeNote").value.trim();
+      if(!note) return notify("请补充追问要点。没有答出时可以填「暂时不会」。");
+      if(Coach.isSensitive(note)) return notify("请删去追问摘要中的联系方式和敏感字段。");
+      turn.probe.note=note;
+      $("probeNote").readOnly=true;
+    }
+    $("probe").hidden=true;
     seen.add(turnKey());
+    showReview(true);
     $("qNote").readOnly=true;$("ratings").hidden=false;$("finish").hidden=true;$("reveal").hidden=true;
   };
   document.querySelectorAll("[data-result]").forEach(b=>b.onclick=()=>run(()=>{

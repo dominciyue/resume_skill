@@ -4,13 +4,12 @@ const Coach = (() => {
   const factTypes = ["本人动作", "模拟测试", "线上实测", "仅讨论", "团队成果", "待核实", "有冲突"];
   const sensitive = /[\w.+-]+@[\w.-]+\.\w+|(?:^|\D)1[3-9]\d{9}(?!\d)|https?:\/\/|(?:[a-z]:\\|\/Users\/|\/home\/)|(?:token|password|secret)\s*[:=]|gh[pousr]_\w{15}/i;
   const digits = /\d+(?:[,.]\d+)*\s*(?:%|％|倍|万|亿|毫秒|ms|秒|分钟|小时|天|并发|人|用户|条|次|个|台|篇|qps|rps|tps|req\/s|fps|mb|gb|kb|s\b)|(?:QPS|TPS|吞吐量|命中率|准确率|召回率|F1|AUC|P(?:50|90|95|99))\s*[为至:=约达]*\s*\d+(?:\.\d+)?|(?:百万|千万|上万|数万|数十万|翻倍)/ig;
-  const tests = /课程模拟|实验环境|压测|模拟|本地跑|JMeter|离线评测|测试集/i;
+  const tests = /课程模拟|实验环境|压测|模拟|仿真|本地跑|JMeter|离线评测|测试集/i;
   const live = /生产环境|线上(?!课程)|实际用户|真实用户|同时在线|日活|月活|投产|正式上线|万人使用|DAU\b|MAU\b/i;
-  const improvement = /降低|减少|下降|提升|缩短|增长|增至|翻倍|提高|提速|(?:增加|优化)了?\s*约?\s*\d/;
-  const norm = s => s.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ").replace(/[。；]+$/, "");
-  const measurements = s => (s.normalize("NFKC").match(digits) || []).map(norm);
+  const norm = s => s.normalize("NFKC").trim().replace(/\s+/g, " ").replace(/[。;]+$/, "");
+  const measurements = s => (claims.numeric(s).match(digits) || []).map(norm);
   const unique = xs => [...new Set(xs)];
-  const metricNames = s => unique((norm(s).match(/p(?:50|90|95|99)\b|qps|tps|rps|lcp|吞吐量|准确率|召回率|命中率|响应时间|首屏耗时/g) || []));
+  const metricNames = s => unique((norm(s).toLowerCase().match(/p(?:50|90|95|99)\b|qps|tps|rps|lcp|吞吐量|准确率|召回率|命中率|响应时间|首屏耗时|采集速率|采集速度/g) || []));
   const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   function requireThat(ok, message) {
     if (!ok) throw new Error(message);
@@ -30,30 +29,8 @@ const Coach = (() => {
   }
   const same = (a, b) => ["project", "role", "stage", "version"].every(key => a[key] === b[key]);
 
-  // Recompute a single stated change in the precision used in the claim.
-  // Multiple comparisons, unknown units and missing denominators need manual review.
-  function verifyDelta(statement, basis) {
-    const claims = [...norm(statement).matchAll(/(降低|减少|下降|缩短|提升|增长|提高|增加|提速|优化)了?\s*约?\s*(\d+(?:\.\d+)?)\s*(%|个?百分点)/g)];
-    if (!claims.length) return "";
-    const values = norm(basis).replace(/(\d),(?=\d{3}\b)/g, "$1");
-    const pairs = [...values.matchAll(/(?<![.\d-])(\d+(?:\.\d+)?)\s*(ms|毫秒|秒|s|%|qps|rps|tps|次|条|人|mb|kb|gb)?\s*(?:→|->|到|至|降至|升至|提升至|降低至)\s*(\d+(?:\.\d+)?)\s*(ms|毫秒|秒|s|%|qps|rps|tps|次|条|人|mb|kb|gb)?(?![a-z\d.]|,\d)/g)];
-    if (pairs.length !== 1 || claims.length !== 1) return "请在口径中写一组同条件前后值，如 120ms → 60ms";
-    const [,direction, amount, unit] = claims[0];
-    const [,before,from,after,to] = pairs[0];
-    const ms = {ms:1, "毫秒":1, s:1000, "秒":1000};
-    if (from !== to && !(ms[from] && ms[to])) return "前后值的单位缺失或不可比较";
-    const a = Number(before)*(ms[from] || 1), b = Number(after)*(ms[to] || 1);
-    if (unit !== "%" && from !== "%") return "百分点需要两个百分率";
-    if (unit === "%" && !a) return "基线为零，无法计算相对变化";
-    const delta = (b-a)*(unit==="%" ? 100/a : 1);
-    const decreasing = /降低|减少|下降|缩短/.test(direction);
-    const tolerance = .5 * 10 ** -(amount.split(".")[1] || "").length;
-    if (!Number.isFinite(delta) || !Number.isFinite(Number(amount)) ||
-        Math.sign(delta)!==(decreasing ? -1 : 1) || Math.abs(Math.abs(delta)-Number(amount))>tolerance+1e-9) {
-      return "变化方向或幅度不符，按前后值计算为 "+Number(delta.toFixed(3))+(unit==="%" ? "%" : " 个百分点");
-    }
-    return "";
-  }
+  const claims = typeof module !== "undefined" && module.exports ? require("./claims.js") : ClaimChecks;
+  const {verifyDelta} = claims;
 
   // A source is an explicit, scoped statement. A SHA alone is never an assertion.
   function prepareFact(item, index, ctx) {
@@ -64,7 +41,8 @@ const Coach = (() => {
       project: text(item.project ?? ctx.project, 50),
     };
     const s = data.text;
-    const blocked = [];
+    if (item.attested && item.attested===s) data.attested=s;
+    const blocked = claims.guard(data,Boolean(data.attested));
     if (!s) blocked.push("缺事实内容");
     if (data.project !== ctx.project) blocked.push("来自其他项目");
     if (/^团队|^小组|由队友|^全组/.test(s) && data.type !== "团队成果") blocked.push("需要注明本人动作");
@@ -74,25 +52,31 @@ const Coach = (() => {
     if (sensitive.test([s,data.source,data.basis,data.project].join(" "))) blocked.push("请先脱敏");
     if (data.type === "仅讨论" && (!/讨论|评审|调研|提议/.test(s) || /实现了|并实现|落地|部署|上线|已完成|提升|修复/.test(s))) blocked.push("讨论不能算实现");
     if (data.type === "模拟测试" && (!tests.test(s) || live.test(s))) blocked.push("标明模拟或压测范围");
-    if (data.type === "线上实测" && (!live.test(s) || tests.test(s))) blocked.push("核对实际运行环境");
+    if (data.type === "线上实测" && (!live.test(s) || tests.test(s) || tests.test(data.basis))) blocked.push("核对实际运行环境");
     if ((live.test(s) || /上线|投入使用|生产级/.test(s)) && data.type !== "线上实测") blocked.push("缺线上实测依据");
     if (data.type === "线上实测" && !data.basis) blocked.push("缺线上观测范围");
-    if (measurements(s).length && !data.basis) blocked.push("缺数字口径");
-    if (improvement.test(s) && (!data.basis || /无基线|无对照|缺基线|待核实|找不到/.test(data.basis) ||
-        !/基线|对照|从.+(?:到|至)|前.+后|→|->/.test(data.basis))) blocked.push("缺同条件基线");
+    const splits = value=>unique(value.match(/训练集|验证集|测试集|榜单/g)||[]);
+    const scope=splits(data.basis);
+    if(scope.length && splits(s).some(name=>!scope.includes(name))) blocked.push("数据集或榜单口径与材料不一致");
+    const quantified=s.replace(/[一二两三四五六七八九\d]人(?:课程项目|团队|小组|课设)/g,"小组");
+    if (measurements(quantified).length && !data.basis) blocked.push("缺数字口径");
+    if (claims.improving(s) && (!data.basis || /无基线|无对照|缺基线|待核实|找不到/.test(data.basis) ||
+        !/基线|对照|从.+(?:到|至)|前.+后|→|->|\d.+(?:到|至)/.test(data.basis))) blocked.push("缺同条件基线");
     else if (data.basis) {
       const issue = verifyDelta(s, data.basis);
       if (issue) blocked.push(issue);
     }
-    if (/独立|主导|唯一作者|全栈独自|从零搭建/.test(s) && !data.basis) blocked.push("缺个人分工说明");
     return {...data, blocked, ready: blocked.length === 0};
   }
 
   const rules = {
     conflict: ["高", "存在相互矛盾的记录，先核对版本与来源。", "ownership"],
     role: ["高", "核对个人分工，仓库归属或团队成果无法证明独立主导。", "ownership"],
+    award: ["高", "请核对获奖记录、赛道和个人角色。参赛、结业及获奖需分别确认。", "ownership"],
     live: ["高", "核对线上依据，课程模拟和实际用户要分开写。", "metric"],
-    action: ["高", "动作没有对应证据。讨论、实现、定位、修复要分别核对。", "debug"],
+    action: ["高", "动作没有对应证据。讨论、实现、定位、修复要分别核对。", "ownership"],
+    run: ["高", "存在用例不能证明执行通过，请核对实际版本和运行报告。", "test"],
+    absolute: ["高", "缺少边界或使用了绝对承诺。改为可复查的条件和观察。", "architecture"],
     number: ["高", "数字或单位没有同一事实支持。检查环境、样本、时间窗。", "metric"],
     baseline: ["高", "变化幅度缺少同条件前后记录，先删掉效果结论。", "metric"],
     vague: ["中", "换成能举出代码或实验依据的具体做法。", "architecture"],
@@ -113,20 +97,26 @@ const Coach = (() => {
     const local = facts.filter(f => f.project === ctx.project);
     const disputed = local.some(f => f.type === "有冲突");
     const ready = local.filter(f => f.ready);
+    const signatures = ready.map(f=>claims.signature(f.text));
     const lines = resume.split(/\r?\n/).map(norm);
     const rows = clauses(resume).map(row => {
       const s = row.text;
-      const direct = ready.filter(f => norm(f.text) === norm(s) ||
+      const exact = ready.filter(f => norm(f.text) === norm(s) ||
         norm(f.text) === lines[row.line-1]);
+      const sig=claims.signature(s);
+      const direct=exact.length || !sig ? exact : ready.filter((f,i)=>signatures[i]===sig);
       const ids = new Set();
-      // Exact full statements only. Shared keywords or equal numbers do not prove equivalence.
+      // Match whole claims, never isolated keywords, code lines or coinciding numbers.
       if (disputed) ids.add("conflict");
       if (!direct.length) {
-        if (/独立|主导|全权|唯一作者|带领|全栈|从零搭建|负责人/.test(s)) ids.add("role");
+        if (claims.exclusive.test(s) || /全栈|负责人/.test(s)) ids.add("role");
+        if (/获奖|荣获|获.{0,12}奖|[一二三特]等奖|冠军|亚军|季军|名列前/.test(s) && !/未获|无奖|没有获/.test(s)) ids.add("award");
+        if (claims.execution.test(s)) ids.add("run");
+        if (claims.absolute.test(s)) ids.add("absolute");
         if (live.test(s) || /上线|投入使用|生产级/.test(s)) ids.add("live");
-        if (/落地|修复|解决|消除|实现|设计|完成|部署|重构|开发|搭建/.test(s) && !ids.has("role")) ids.add("action");
+        if (/落地|修复|解决|消除|实现|设计|完成|部署|重构|开发|搭建|构建|自行|训练了|训练.{0,12}模型|负责|编写|维护/.test(s) && !ids.has("role")) ids.add("action");
         if (measurements(s).length) ids.add("number");
-        if (improvement.test(s)) ids.add("baseline");
+        if (claims.improving(s)) ids.add("baseline");
         if (!ids.size) ids.add("source");
       }
       if (/精通|熟练掌握|大幅|显著|海量|业内领先|非常高|很多|明显/.test(s)) ids.add("vague");
@@ -141,21 +131,27 @@ const Coach = (() => {
         }
       }
       const risk = issues.some(r => r.risk === "高") ? "高" : issues.length ? "中" : "低";
-      return {...row, risk, evidence:disputed ? [] : direct.map(f => f.id), issues,
-              topic:issues[0]?.topic || topicsFor(s)[0] || "architecture"};
+      const tech=topicsFor(s)[0] || topicsFor(lines[row.line-1])[0];
+      const topic=ids.has("role") || disputed ? "ownership" : ids.has("run") ? "test"
+        : ["number","baseline","live"].some(k=>ids.has(k)) ? "metric" : tech || issues[0]?.topic || "architecture";
+      const match=disputed || !direct.length ? null : exact.length ? "exact" : "equivalent";
+      return {...row, risk, match, evidence:disputed ? [] : direct.map(f => f.id), issues, topic};
     });
     requireThat(rows.length, "请先贴出要检查的简历原句。");
     // Assemble exclusively from confirmed inputs. Keep trace IDs out of the copyable text.
     const draft = disputed ? [] : ready.filter((f, i) =>
       ready.findIndex(x => norm(x.text) === norm(f.text)) === i).map(f => ({id:f.id, text:f.text, source:f.source}));
     const priority = rows.slice().sort((a,b) => "高中低".indexOf(a.risk) - "高中低".indexOf(b.risk));
-    const topics = unique([...priority.flatMap(r => r.issues.map(i=>i.topic)),
+    const topics = unique([...priority.filter(r=>r.issues.length).map(r=>r.topic),
+      ...priority.flatMap(r => r.issues.map(i=>i.topic)),
       ...ready.flatMap(f => topicsFor(f.text)), ...rows.flatMap(r => topicsFor(r.text)), "architecture"]);
     return {context:ctx, facts, rows, draft, topics, counts:Object.fromEntries(
       [..."高中低"].map(risk => [risk, rows.filter(r => r.risk === risk).length]))};
   }
   function topicsFor(s) {
     const found=Object.keys(bank).filter(k => bank[k].match?.test(s));
+    for(const name of ["idempotency","cacheLoad","rendering","media","test","component","cache"])
+      if (found.includes(name)) return unique([name,...found]);
     if (/乐观锁|超卖|并发更新|事务冲突/.test(s)) return unique(["concurrency", ...found]);
     if (/向量检索|RAG\b/i.test(s)) return unique(["retrieval", ...found]);
     return found;
@@ -165,7 +161,7 @@ const Coach = (() => {
   const bank = {
     ownership: {
       name:"个人分工", level:1,
-      questions:["挑一个你改过的文件。沿着一次调用，哪段逻辑是你亲手写的？","假设回退你的一笔改动，用户能观察到什么变化？","选一次协作交接，哪些输入由队友提供，你负责交付什么？"],
+      questions:["这段经历里，哪项交付可以具体归到你本人？","如果撤掉你负责的部分，项目会有什么可观察的变化？","选一次协作交接，你具体交付了什么？"],
       check:"区分团队背景与个人动作，指向一处改动和可观察结果。", exercise:"用 10 分钟对照一笔提交，画出自己和队友的分界。"
     },
     architecture: {
@@ -175,7 +171,7 @@ const Coach = (() => {
     },
     entry: {
       name:"接口契约", level:3, match:/接口|路由|HTTP|API\b|Controller/i,
-      questions:["同一请求被连续提交两次，系统对调用方分别返回什么？","如果客户端在提交后超时，你怎样判断后端到底有没有完成？","旧客户端缺少新增字段时，这个入口会怎样处理？"],
+      questions:["同一请求被连续提交两次，第二次调用会返回什么？","如果客户端在提交后超时，你怎样判断后端到底有没有完成？","旧客户端缺少新增字段时，这个入口会怎样处理？"],
       check:"沿入口、校验、状态变化和返回值逐步说明，区分现状与改进设想。",exercise:"用 20 分钟对照一个真实接口补写失败路径示例。"
     },
     database: {
@@ -185,7 +181,7 @@ const Coach = (() => {
     },
     concurrency: {
       name:"并发与事务", level:4, match:/锁|并发|超卖|事务|version|版本号|受影响行数|原子|扣减|synchronized/i,
-      questions:["如果两个人同时争最后一个名额，失败的一方如何知道结果？","假设两次更新都读到了同一个旧值，最终写入结果由什么决定？","原请求超时后重发，怎样判断一次操作有没有生效两次？"],
+      questions:["如果两个请求同时争用最后一份资源，未成功的一方如何知道结果？","假设两次更新都读到了同一个旧值，最终写入结果由什么决定？","原请求超时后重发，怎样判断一次操作有没有生效两次？"],
       check:"给出具体时序、成功与失败信号和失败后的处理边界。",exercise:"用 20 分钟画两条并发时序，分别口述成功和失败路径。"
     },
     cache: {
@@ -199,7 +195,7 @@ const Coach = (() => {
       check:"解释状态归属、请求生命周期、竞态和可重复的验证步骤。",exercise:"用 15 分钟模拟反序响应，记录状态变更的时间线。"
     },
     model: {
-      name:"模型评估", level:4, match:/数据集|训练|AUC|准确率|模型|验证集|分类器|F1\b/i,
+      name:"模型评估", level:4, match:/数据集|训练(?!营)|AUC|准确率|模型|验证集|分类器|F1\b/i,
       questions:["换一批数据后指标下降，你会怎样检查原评估是否过于乐观？","同一用户的样本跨越训练集和验证集，会怎样影响你的结论？","如果上线数据来自更晚的时间段，你如何重新评估现有模型？"],
       check:"区分训练和评估数据，交代划分、基线、指标选择和偏差。",exercise:"用 25 分钟记录一次按实体或时间重新划分的对照实验设计。"
     },
@@ -209,7 +205,7 @@ const Coach = (() => {
       check:"明确期望来源、检索结果、生成依据和错误分类。",exercise:"用 20 分钟整理三个带预期出处的查询，分别记录命中和回答。"
     },
     test: {
-      name:"测试与回归", level:3, match:/测试|断言|回归|单测|用例|覆盖率/i,
+      name:"测试与回归", level:3, match:/测试(?!集)|断言|回归(?:用例|测试)|单测|用例|覆盖率|vitest|pytest|junit/i,
       questions:["挑一个测试，如果把对应实现改错，它怎样暴露问题？","项目里哪个边界条件最容易被现有测试漏掉？","当同一条测试偶尔失败，你怎样缩小复现范围？"],
       check:"说明准备数据、触发步骤、可观察结果和明确的失败条件。",exercise:"用 15 分钟为一个边界补上能先失败再通过的用例。"
     },
@@ -220,10 +216,56 @@ const Coach = (() => {
     },
     metric: {
       name:"指标口径", level:5, match:/P99|压测|QPS|吞吐|延迟|并发|%|毫秒|LCP|耗时/i,
-      questions:["这项数字怎么测出来的？请描述别人能复现的实验条件。","如果另一组同学跑出了不同结果，哪些条件应先对齐？","如果只能保留一张原始记录，你如何让人看懂这个指标的边界？"],
+      questions:["要复现这个数字，最先需要核实哪项测量条件？","如果另一组同学跑出了不同结果，哪些条件应先对齐？","如果只能保留一张原始记录，你如何让人看懂这个指标的边界？"],
       check:"说明环境、样本或时间窗、单位和对照，明确测试与真实使用的区别。",exercise:"用 20 分钟找回原始报告，记录配置、指标定义和可复现步骤。"
+    },
+    idempotency: {
+      name:"幂等与重放",level:4,match:/幂等|重复扣|重复支付|重复下单|重复交易|重复消费|并发交易/,
+      questions:["同一笔操作的两个副本同时首次到达，最终会生效几次？","执行成功但回执丢失，重发后应该看到什么结果？","前一次操作只执行了一半，再次到达时会发生什么？"],
+      check:"区分顺序重放和并发首次到达，指出约束生效位置及失败路径。",exercise:"用 15 分钟画两条相同请求的执行时序，核实一次失败的写入。"
+    },
+    cacheLoad: {
+      name:"并发加载",level:4,match:/同(?:一|一个)?\s*(?:key|缓存键)|请求合并|合并.{0,15}请求|缓存击穿|single.?flight|加载协调|共享.{0,8}future/i,
+      questions:["同一资源的多个请求同时到达，会触发多少次实际加载？","请求落在不同实例时，原来的结论还成立吗？","执行加载的节点突然退出，其余请求会怎样结束？"],
+      check:"区分进程内和跨实例的协调范围，说明失败时等待者的行为。",exercise:"用 20 分钟对比单进程与多实例的加载次数及失败记录。"
+    },
+    component: {
+      name:"组件生命周期",level:4,match:/弹窗|对话框|组件库|组件|弹层|dialog|modal/i,
+      questions:["用户在组件显示前就取消操作，最终会看到什么？","组件被反复挂载后，一次操作可能触发几次响应？","视图切换后旧操作才完成，会影响当前组件吗？"],
+      check:"按真实触发顺序解释状态归属、清理时机和可观察结果。",exercise:"用 15 分钟重现一次快速切换，保留最终可见状态的断言。"
+    },
+    media: {
+      name:"音视频处理",level:3,match:/视频|相机|拍照|录制|音频|帧率|播放器|音视频|编解码/,
+      questions:["从输入到最终输出，数据在项目中经过哪些处理环节？","切换到后台再回来，正在处理的数据会怎样？","同一份输入在另一台设备上表现不同，先怎样缩小排查范围？"],
+      check:"说清实际处理顺序、本人负责的模块和一条可观察的失败路径。",exercise:"用 15 分钟画出输入、处理、输出的链路，标注本人改动。"
+    },
+    rendering: {
+      name:"服务端渲染",level:4,match:/服务端渲染|服务器端渲染|nuxt|SSR\b|next\.js/i,
+      questions:["首次打开详情页时，最早返回的页面包含哪些数据？","从列表跳到详情页，数据加载过程与直接刷新有什么差别？","初始页面和交互后的内容不一致，你从哪里开始查？"],
+      check:"分清服务端和浏览器执行时机、请求次数、首屏内容与交互状态。",exercise:"用 15 分钟比较一次刷新和站内跳转的请求记录。"
     }
   };
+
+  // A probe tests one claim in the latest answer. It never marks that answer correct.
+  const probes = {
+    capacity: [/计划|预计|预估|规划|需求|估算|设计容量/, "你说的这个目标，实际运行时有哪条记录可以对照？"],
+    simulation: [/仿真|模拟器|真机|实机/, "要判断实际设备上的表现，能查到哪一次设备端的任务结果？"],
+    dataset: [/训练集|测试集|验证集|榜单|竞赛成绩|另一个实验/, "这个结果对应的那批样本来自哪一次评估？"],
+    execution: [/(?:测试|用例|单测|断言).{0,22}(?:通过|跑过|肯定|证明|全绿)|全(?:部)?跑通/, "你指的是当前版本的哪一次执行结果？"],
+    across: [/跨(?:机器|实例|进程|节点)|多(?:个)?(?:进程|节点|实例)|两台|另一(?:台|个实例)|每个进程/, "假设两个实例同时首次收到请求，实际工作会执行几次？"],
+    replay: [/查重|消息(?:编号|号|标识)|重复扣|幂等|重放/, "假设同一笔业务的两次请求交错进行，最终状态由哪一步决定？"],
+    ownership: [/我(?:自己|本人|独立|主导|训练)|独自|都是我|我一个人|我写的|负责全部/, "你能用哪一项具体交付说明这部分工作属于你？"],
+    rendering: [/SSR|服务端渲染|服务器生成|Markdown/i, "浏览器收到这份页面内容后，接下来会怎样处理它？"],
+    efficiency: [/提速|效率|节省|降本|耗时|降低|提升|快了|翻倍|倍|百分点|[%％]/, "这个变化是用哪两次可比的观察算出来的？"],
+    recovery: [/忘了|不清楚|不会|不知道|没做过/, "回到你亲自操作的部分，最后能确认的一个现象是什么？"],
+    evidence: [/.*/, "刚才的判断能用项目中的哪一项记录检验？"]
+  };
+  function followUp(answer) {
+    const note=text(answer,420);
+    requireThat(!sensitive.test(note),"请删去回答中的联系方式和敏感字段。");
+    const id=Object.keys(probes).find(k=>probes[k][0].test(note));
+    return {id,question:probes[id][1]};
+  }
 
   function normalizeRecord(item) {
     const ctx = context(item.context);
@@ -239,8 +281,16 @@ const Coach = (() => {
     const note = text(item.note ?? "", 100, true);
     requireThat(!sensitive.test(note), "请删去摘要里的联系方式、密钥或路径。");
     const result = item.hinted && item.result === "independent" ? "hint" : item.result;
-    return {context:ctx, day, topic:item.topic, level:spec.level, variant:item.variant,
-            result, hinted:item.hinted || result === "hint", note};
+    const record={context:ctx, day, topic:item.topic, level:spec.level, variant:item.variant,
+                  result, hinted:item.hinted || result === "hint", note};
+    if(item.probe!==undefined) {
+      const id=item.probe?.id;
+      requireThat(note && typeof id==="string" && own(probes,id),"请检查追问题目和首答。");
+      const reply=text(item.probe.note,100);
+      requireThat(!sensitive.test(reply),"请删去追问摘要中的联系方式和敏感字段。");
+      record.probe={id,question:probes[id][1],note:reply};
+    }
+    return record;
   }
   function history(items) {
     requireThat(Array.isArray(items) && items.length <= 2000, "复练文件无效或超过 2000 题。");
@@ -274,10 +324,10 @@ const Coach = (() => {
     const rank = ["仍卡住","需要提示","未练","本轮独立答出","跨日变式已通过"];
     const practice = topics.map(k => progress(report.context, items, k))
       .sort((a,b) => rank.indexOf(a.status) - rank.indexOf(b.status));
-    return {...report, practice};
+    return {...report, practice,...(input.answer ? {followUp:followUp(input.answer)} : {})};
   }
-  return {factTypes, bank, audit, plan, context, normalizeRecord, history, progress, same, topicsFor,
-          isSensitive: value=>sensitive.test(value)};
+  return {factTypes, bank, audit, plan, context, normalizeRecord, history, progress, same, topicsFor, followUp,
+          isSensitive: value=>sensitive.test(value), requiresConfirmation: source=>claims.codeOnly.test(source)};
 })();
 
 if (typeof module !== "undefined" && module.exports) {

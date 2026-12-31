@@ -1,5 +1,6 @@
 """Bounded, anonymous GitHub REST reads for an explicitly supplied public repository."""
 
+import base64
 import json
 import re
 import subprocess
@@ -7,7 +8,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
-from project_map import changes, inventory
+from project_map import changes, inventory, snapshot
 
 LINK = re.compile(r"https://github\.com/([\w-]{1,39})/([\w.-]{1,100}?)(?:\.git)?(?:/pull/([1-9]\d{0,9}))?/?", re.ASCII)
 SHA = re.compile(r"[0-9a-f]{40}")
@@ -46,7 +47,7 @@ def fetch_gh(endpoint):
     return json.loads(body), b'rel="next"' in headers
 
 
-def inspect_public(url, login=None, ref=None, limit=30, page=1, offset=0, get=fetch):
+def inspect_public(url, login=None, ref=None, limit=30, page=1, offset=0, get=fetch, focus="", path=""):
     match = LINK.fullmatch(url)
     if not match or match[2] in {".", ".."}:
         raise ValueError("只接受公开 GitHub 仓库或 /pull/编号 的完整 HTTPS 地址。")
@@ -73,13 +74,13 @@ def inspect_public(url, login=None, ref=None, limit=30, page=1, offset=0, get=fe
         meta = {"number": int(pr), "state": "merged" if item["merged"] else item["state"],
                 "commits": item["commits"], "api_capped": item["commits"] > 250,
                 "opened_by_login": bool(login and (item.get("user") or {}).get("login", "").lower() == login.lower())}
-        path = "/pulls/" + pr + "/commits"
+        commits_path = "/pulls/" + pr + "/commits"
     else:
         newest, _ = api("/commits?" + urlencode({"sha": branch, "per_page": 1}))
         if not newest:
             raise ValueError("当前分支没有提交。")
         head = newest[0]["sha"]
-        path = "/commits"
+        commits_path = "/commits"
         params["sha"] = head
         if login:
             params["author"] = login
@@ -88,7 +89,15 @@ def inspect_public(url, login=None, ref=None, limit=30, page=1, offset=0, get=fe
     tree, _ = api("/git/trees/" + quote(head) + "?recursive=1")
     project = inventory((entry["path"] for entry in tree["tree"] if entry["type"] == "blob"),
                         bool(tree.get("truncated")))
-    commits, more = api(path + "?" + urlencode(params))
+    if focus or path:
+        def read_blob(sha):
+            result, _ = api("/git/blobs/" + sha)
+            if result.get("encoding") != "base64" or result.get("sha") != sha:
+                raise ValueError("快照内容不可用。")
+            return base64.b64decode("".join(result["content"].split()), validate=True)
+
+        snapshot(project, (e for e in tree["tree"] if e["type"] == "blob"), read_blob, focus, path)
+    commits, more = api(commits_path + "?" + urlencode(params))
     nonmerge = [row for row in commits if len(row["parents"]) < 2]
     selected = [row for row in nonmerge if login and
                 (row.get("author") or {}).get("login", "").lower() == login.lower()]

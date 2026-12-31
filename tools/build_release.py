@@ -17,14 +17,14 @@ FILES = (
     "resume/anti-fabrication.md", "resume/checkup.md", "resume/jd-analysis.md",
     "resume/self-check.md", "resume/star-rules.md",
     "scripts/git_evidence.py", "scripts/project_map.py", "scripts/public_repo.py",
-    "scripts/coach.js", "scripts/lab.js", "templates/resume.html", "templates/lab.html",
+    "scripts/claims.js", "scripts/coach.js", "scripts/lab.js", "templates/resume.html", "templates/lab.html",
 )
 
 
 def standalone(output):
     """Inline local scripts so students can open the lab without a server or runtime."""
     html = (SKILL / "templates/lab.html").read_text(encoding="utf-8")
-    for name in ("coach.js", "lab.js"):
+    for name in ("claims.js", "coach.js", "lab.js"):
         tag = f'<script src="../scripts/{name}"></script>'
         js = (SKILL / "scripts" / name).read_text(encoding="utf-8")
         if html.count(tag) != 1 or "</script" in js.lower():
