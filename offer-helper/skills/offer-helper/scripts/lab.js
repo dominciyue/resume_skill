@@ -40,7 +40,7 @@
     return {...JSON.parse(JSON.stringify(demos[index])), history:[], demo:true};
   }
   let data = fromExample(0), git = null, current = "audit", selected = "", focus = "";
-  let dirty = false, newProject = false, timer, mode, turn, pendingGit = null, pendingResume = "";
+  let dirty = false, newProject = false, timer, mode, turn, pendingGit = null, pendingResume = "", beforeEdit=null;
   const seen = new Set();
   function turnKey() {return JSON.stringify([data.context,selected,turn.variant,today()]);}
   function notify(s) {
@@ -72,8 +72,10 @@
     $("sample").hidden = !data.demo;
   }
   function setData(next, view) {
+    beforeEdit=null;
     data = next; dirty = false; git = null; selected = ""; focus = "";
     $("resume").value = data.resume;
+    $("jd").value=data.jd||"";
     resetAnswer(); renderGit(); renderFacts(); syncHeader(); navigate(view);
   }
   function target(isNew, report = null, resume = "") {
@@ -104,7 +106,7 @@
       if(pendingGit) {git=pendingGit;pendingGit=null;renderGit();}
     }
     else {
-      data.context=ctx; dirty=true; selected=""; focus=""; resetAnswer();
+      data.context=ctx; beforeEdit=null;dirty=true; selected=""; focus=""; resetAnswer();
       syncHeader(); navigate(current);
     }
   };
@@ -171,22 +173,69 @@
       if(pasted.trim()&&replaceOK()) target(true,null,pasted);
     }
   });
-  $("resume").oninput = () => {
-    if(data.demo && !$("resume").value.trim()) {
+  function editText(key) {
+    if(key==="resume" && data.demo && !$("resume").value.trim()) {
       data.facts=[]; data.history=[]; renderFacts();
       notify("示例依据已清空。请新建项目，再录入你的材料。");
     }
-    if(data.history.some(r=>Coach.same(r.context,data.context)) && data.resume!==$("resume").value) {
+    const clean=s=>(s||"").trim().replace(/[ \t]+/g," ");
+    if(data.history.some(r=>Coach.same(r.context,data.context)) && clean(data[key])!==clean($(key).value)) {
+      beforeEdit={context:data.context,resume:data.resume,jd:data.jd};
       const base=data.context.version.replace(/-\d+$/,"").slice(0,42);
       let n=2, ctx;
       do { ctx={...data.context,version:base+"-"+n++}; }
       while(data.history.some(r=>Coach.same(r.context,ctx)));
       data.context=ctx; syncHeader();
-      notify("已保留原版记录。修改后的简历按 "+ctx.version+" 单独复练，可在「编辑目标」中调整。");
+      notify("已保留原版记录。修改后的简历或岗位按 "+ctx.version+" 单独复练。");
     }
-    data.resume=$("resume").value; dirty=true;
+    data[key]=$(key).value; dirty=true;
+    if(beforeEdit && clean(data.resume)===clean(beforeEdit.resume) && clean(data.jd)===clean(beforeEdit.jd)) {
+      data.context=beforeEdit.context;beforeEdit=null;syncHeader();
+      notify("已恢复原文和对应的复练记录。");
+    }
     selected=""; focus=""; renderAudit();
-  };
+  }
+  $("resume").oninput=()=>editText("resume");
+  $("jd").oninput=()=>editText("jd");
+  function detail(req) {
+    const matches=req.evidence.map(e=>e.skill+" → "+e.ids.join("、"));
+    if(req.missing.length && req.type!=="资格") matches.push(
+      (req.alternative?"所列选项中未对应":"未对应")+"　"+req.missing.join("、"));
+    return matches.join("　/　");
+  }
+  function renderJob(plan) {
+    const job=plan.job;
+    if(!job) return;
+    $("jobPanel").hidden=false;
+    $("jobReview").hidden=!job.review.length;
+    $("jobReview").textContent="原句提到但改写未保留　"+job.review.join("、")+"。核对分工与完成程度，确认后再补入。";
+    const list=$("jobList");
+    list.replaceChildren();
+    if(job.excerpts.length){
+      const refs=el("details");
+      refs.append(el("summary","查看待核对的简历原句（"+job.excerpts.length+"）"));
+      for(const x of job.excerpts){
+        const row=div("row");
+        row.append(el("small","第 "+x.line+" 行 · "+x.skills.join("、")),el("p",x.text));
+        refs.append(row);
+      }
+      list.append(refs);
+    }
+    if(!job.requirements.length) list.append(el("small","请填写具体岗位职责和条件。"));
+    for(const req of job.requirements){
+      const row=div("row");
+      row.append(el("small",req.type+"　/　"+req.status),el("h3",req.text));
+      if(detail(req))row.append(el("small",detail(req)));
+      const id=req.evidence[0]?.ids[0], evidence=plan.facts.find(f=>f.id===id);
+      if(evidence) {
+        const topic=Coach.topicsFor(evidence.text)[0] || "architecture";
+        row.append(button("练 "+id+" · "+Coach.bank[topic].name+" →",()=>{
+          resetAnswer();selected=topic;focus=evidence.text;navigate("drill");
+        },"subtle fine"));
+      }
+      list.append(row);
+    }
+  }
   function getPlan() {
     return Coach.plan(data);
   }
@@ -195,6 +244,7 @@
     const issues=$("issues"), counts=$("counts"), sources=$("sources");
     [issues,counts,sources].forEach(n=>n.replaceChildren());
     $("copy").disabled=true; $("report").disabled=true;
+    $("jobPanel").hidden=true;
     $("draft").textContent="从项目证据中填写已确认的事实。";
     let plan;
     try { plan=getPlan(); } catch(e) {
@@ -202,6 +252,7 @@
     }
     for (const [risk,num] of Object.entries(plan.counts)) counts.append(el("span",risk+" "+num,"badge "+risk));
     $("report").disabled=false;
+    renderJob(plan);
     const draft=plan.draft.map(d=>d.text).join("\n");
     $("draft").textContent=draft || "暂不生成正文。请先补充可用事实，或解决矛盾。";
     $("copy").disabled=!draft;
@@ -238,6 +289,12 @@
       ...r.issues.map(i=>i.reason), "对应证据 "+(r.evidence.join("、")||"待核实"),"追问　"+Coach.bank[r.topic].questions[0],"");
     lines.push("有依据的改写稿",$("draft").textContent,"","事实与出处");
     for (const f of plan.facts) lines.push([f.id,f.type,f.text,f.source,f.basis,f.blocked.join("、")].filter(Boolean).join("　/　"));
+    if(plan.job) {
+      lines.push("","岗位要求与项目证据","仅按技术词提供线索，需另行核对实际任务及资格。");
+      for(const req of plan.job.requirements) lines.push([req.type,req.text,req.status,detail(req)].filter(Boolean).join("　/　"));
+      if(plan.job.review.length) lines.push($("jobReview").textContent);
+      for(const x of plan.job.excerpts) lines.push("待核对原句 · 第 "+x.line+" 行　"+x.text);
+    }
     download("offer-checkup.txt",lines.join("\n"),"text/plain;charset=utf-8");
   });
 
@@ -353,9 +410,9 @@
         if(parsed.schema!=="offer-session/1" || !Array.isArray(parsed.facts)
            || typeof parsed.resume!=="string") throw new Error("请选择练习室导出的进度文件。");
         const ctx=Coach.context(parsed.context);
-        const checked=Coach.audit({context:ctx,facts:parsed.facts,resume:parsed.resume||"空"});
+        const checked=Coach.audit({context:ctx,facts:parsed.facts,resume:parsed.resume||"空",jd:parsed.jd});
         const records=Coach.history(parsed.history);
-        const next={context:ctx,history:records,resume:parsed.resume,demo:parsed.demo===true,
+        const next={context:ctx,history:records,resume:parsed.resume,jd:parsed.jd??"",demo:parsed.demo===true,
           facts:checked.facts.map(({type,text,source,basis,project,attested})=>({type,text,source,basis,project,attested}))};
         if(!replaceOK()) return;
         setData(next,records.length&&next.resume?"drill":"audit"); notify("已导入本地进度。");
@@ -369,7 +426,7 @@
     if($("qNote").value.trim()&&!confirm("未自评的回答不会导出。继续导出已完成内容？")) return;
     download("offer-session-"+today()+".json",JSON.stringify({schema:"offer-session/1",...data,facts},null,2),"application/json");
     dirty=false;
-    notify("已导出原句、事实和复练进度。请私密保管。");
+    notify("已导出原句、岗位描述、事实和复练进度。请私密保管。");
   });
 
   function canSwitch() { return !$("qNote").value.trim() || confirm("当前回答还未记录。放弃草稿并继续吗？"); }
@@ -378,6 +435,7 @@
     $("qNote").value="";$("qNote").readOnly=false;
     $("probeNote").value="";$("probeNote").readOnly=false;
     $("probeBox").hidden=true;$("probe").hidden=false;
+    $("probeReview").hidden=true;$("probeReview").replaceChildren();
     $("guide").hidden=true;$("ratings").hidden=true;
     $("reveal").hidden=false;$("finish").hidden=false;
     document.querySelector("[data-result=independent]").disabled=false;
@@ -464,6 +522,9 @@
       if(Coach.isSensitive(note)) return notify("请删去追问摘要中的联系方式和敏感字段。");
       turn.probe.note=note;
       $("probeNote").readOnly=true;
+      $("probeReview").replaceChildren(el("b","首答与补答分开看"),el("p","首答　"+$("qNote").value),
+        el("p","补答　"+note),el("p","复核方法　"+Coach.reviewProbe(turn.probe.id)));
+      $("probeReview").hidden=false;
     }
     $("probe").hidden=true;
     seen.add(turnKey());
@@ -473,7 +534,7 @@
   document.querySelectorAll("[data-result]").forEach(b=>b.onclick=()=>run(()=>{
     if($("ratings").hidden)return;
     const record=Coach.normalizeRecord({...turn, context:data.context,day:today(),result:b.dataset.result,note:$("qNote").value});
-    data.history=Coach.history([...data.history,record]);dirty=true;
+    data.history=Coach.history([...data.history,record]);beforeEdit=null;dirty=true;
     resetAnswer();renderPractice();notify("已记录到当前页面。下一题已换情境。");
   }));
   function navigate(view) {

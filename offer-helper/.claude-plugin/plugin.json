@@ -1,7 +1,7 @@
 {
   "name": "offer-helper",
   "description": "为有项目经历的计算机专业学生准备实习与校招。核对 GitHub 和 PR，按证据改简历，围绕薄弱点换题复练。",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": {
     "name": "dominciyue"
   },

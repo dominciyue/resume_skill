@@ -98,6 +98,12 @@ footer{margin:22px 0 38px;padding-top:16px;border-top:1px solid var(--line);colo
 #qNote{min-height:110px}
 .fact input[type=checkbox]{width:auto;vertical-align:middle;margin-right:6px}
 #draft{white-space:pre-wrap}
+#jd{min-height:78px;font-size:14px}
+#jobList{max-height:460px;overflow:auto}
+#jobList h3{font-size:15px;overflow-wrap:anywhere}
+#jobList .row{margin-bottom:9px}
+#jobList small{display:block;margin:5px 0}
+#probeReview{overflow-wrap:anywhere}
 .hint{background:#31584c;padding:12px 15px;border-radius:12px}
 summary,.list,.row,.notice,.hint{overflow-wrap:anywhere}
 @media(max-width:820px){.layout{grid-template-columns:1fr}.wrap{width:92%}.panel{padding:19px}header .wrap{gap:7px}nav{gap:6px;justify-content:space-between;margin-bottom:16px}nav button{font-size:14px;padding:11px 3px}nav b{font-size:12px;margin-right:4px}.intro{padding:20px 0 12px}.actions{gap:6px}button{font-size:14px;padding:8px 12px}.fact .grid{grid-template-columns:1fr}.dark h2{font-size:21px}.logo{font-size:21px}.grid{gap:10px}.intro p{font-size:13px}#message{width:max-content}}
@@ -144,11 +150,17 @@ summary,.list,.row,.notice,.hint{overflow-wrap:anywhere}
 <div class="panel stack">
 <div class="flex"><h2>简历里的项目描述</h2><span id="sample" class="badge">教学示例</span></div>
 <textarea id="resume" maxlength="12000" rows="5" aria-label="项目简历原句" placeholder="贴入一个项目的简历描述。请删去个人信息。"></textarea>
+<label class="field">目标岗位 JD · 选填<textarea id="jd" maxlength="6000" rows="2" placeholder="粘贴岗位职责和条件。每条一行，删去网址和联系方式。"></textarea></label>
 <div class="flex"><button class="subtle" data-view="project" id="factCount">核对项目证据</button><button id="check" class="primary">逐句检查</button></div>
 </div>
 <div class="panel lime stack">
 <div class="flex"><h2>有依据的改写稿</h2><button id="copy" class="fine">复制正文</button></div>
 <div class="result-text" id="draft"></div><div id="sources" class="fine"></div>
+</div>
+<div class="panel stack" id="jobPanel" hidden>
+<div class="title"><h2>岗位要求与项目证据</h2><p class="muted">用本人动作中的技术词找线索。资格需单独核对，未提及不代表不会。正文仅重排已有事实。</p></div>
+<div id="jobReview" class="notice warn" hidden></div><div id="jobList"></div>
+<button data-view="project" class="subtle">补充项目证据 →</button>
 </div>
 <small>只组合当前项目可用的事实。等义匹配仅覆盖部分常见写法，保留原始证据用语。仓库线索需另行确认个人分工，测试结果需运行记录。</small>
 </div>
@@ -173,6 +185,7 @@ summary,.list,.row,.notice,.hint{overflow-wrap:anywhere}
 <div class="actions"><button id="probe">根据回答追问</button><button id="reveal">看提示</button><button id="finish" class="primary">结束作答，开始自评</button></div>
 <div id="ratings" hidden class="stack line">
 <h3>对照标准，按实际表现记录</h3><p id="criteria"></p>
+<div id="probeReview" class="hint" hidden></div>
 <div class="actions"><button data-result="independent" class="primary">独立答出</button><button data-result="hint">借助提示</button><button data-result="gap">还没说清</button></div>
 </div>
 <small>作答后或看提示时显示旧答案和练习建议。只记录完成自评的题。在本页看过提示或自评标准后，当天重新打开同一题会按用过提示处理。</small>
@@ -185,7 +198,7 @@ summary,.list,.row,.notice,.hint{overflow-wrap:anywhere}
 <small>同一考点在不同日期、不同情境下连续独立答出，才标记为跨日变式已通过。这里只反映自评记录。</small></div>
 </div>
 </section>
-<footer class="flex"><span>离线运行 · 内容只留在当前页面，关闭前请按需导出。进度文件包含原句、事实与答题摘要。</span><span>offer-helper　/　1.3</span></footer>
+<footer class="flex"><span>离线运行 · 关闭前按需导出。进度文件包含原句、岗位描述、事实与答题摘要。</span><span>offer-helper　/　1.4</span></footer>
 </main>
 <dialog id="settings"><form id="contextForm" class="stack">
 <h2 id="formTitle">编辑目标</h2><label class="field">项目代号<input id="projectName" required maxlength="50" placeholder="例如 选课系统"></label>
@@ -197,6 +210,7 @@ summary,.list,.row,.notice,.hint{overflow-wrap:anywhere}
 <dialog id="examples"><div class="stack"><h2>用教学材料走一遍</h2><div id="sampleButtons" class="stack"></div><button data-close>取消</button></div></dialog>
 <input id="file" type="file" accept=".json,application/json" hidden><div id="message" role="status" hidden></div>
 <script src="../scripts/claims.js"></script>
+<script src="../scripts/job.js"></script>
 <script src="../scripts/coach.js"></script>
 <script src="../scripts/lab.js"></script>
 </body>
