@@ -1,0 +1,51 @@
+name: 试用反馈
+description: 哪一步最有用，或者哪里让你停了下来？
+title: "[试用] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里是公开页面。请不要粘贴完整简历、截图、手机号、邮箱、内部仓库信息或聊天记录。
+        可以只用虚构片段，保留你想说明的问题。
+  - type: dropdown
+    id: environment
+    attributes:
+      label: 使用环境
+      options:
+        - Claude Code
+        - Claude 网页版
+        - Codex
+        - Cursor
+        - 其他
+    validations:
+      required: true
+  - type: dropdown
+    id: task
+    attributes:
+      label: 这次主要试了哪一步？
+      options:
+        - 安装
+        - 简历体检
+        - GitHub 贡献核对
+        - 经历库
+        - 按岗位改简历或导出
+        - 模拟面试
+        - 复练
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: 哪一点最有帮助，或你希望它怎么改？
+      placeholder: 例如，我只参加了方案讨论，生成的表述却像是我写了代码。
+    validations:
+      required: true
+  - type: dropdown
+    id: revisit
+    attributes:
+      label: 你使用这个工具的情况
+      options:
+        - 第一次试用
+        - 在另一个时间再次使用
+        - 安装后还没用起来
+        - 不方便回答

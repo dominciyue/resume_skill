@@ -1,0 +1,7 @@
+/dist/
+/tmp/
+/output/
+__pycache__/
+*.py[cod]
+offer-helper-data/
+.DS_Store

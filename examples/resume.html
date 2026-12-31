@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>林晓 · Java 后端开发 · 教学样例</title>
+<style>
+  @page { size: A4; margin: 18mm; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    max-width: 210mm; margin: auto; padding: 18mm;
+    font: 11pt/1.5 "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif;
+    color: #17232f; background: white; overflow-wrap: anywhere;
+  }
+  header { text-align: center; margin-bottom: 10px; }
+  h1 { font-size: 21pt; letter-spacing: 1px; color: #1f3a5f; }
+  .contact { font-size: 10pt; margin-top: 6px; }
+  h2 { color: #1f3a5f; font-size: 13.5pt; border-bottom: 1.5px solid;
+       margin: 16px 0 9px; padding-bottom: 4px; break-after: avoid; }
+  .entry, li { break-inside: avoid; }
+  .entry-head { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; align-items: baseline; }
+  .role, .date { color: #415168; }
+  .date { white-space: nowrap; font-size: 10pt; font-variant-numeric: tabular-nums; }
+  ul { padding-left: 1.25em; margin-top: 7px; }
+  li, .skills p { margin-bottom: 6px; }
+  .skills b { color: #1f3a5f; }
+  @media screen and (max-width: 650px) { body { padding: 20px; } }
+  @media print { body { padding: 0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>林晓</h1>
+  <div class="contact">Java 后端开发　·　武汉　·　138****1234　·　linxiao@example.com</div>
+</header>
+
+<h2>教育经历</h2>
+<div class="entry">
+  <div class="entry-head">
+    <div><b>华中某 211 大学</b>　<span class="role">软件工程 · 本科</span></div>
+    <div class="date">2022.09 – 2026.06</div>
+  </div>
+  <ul>
+    <li>专业排名前 30%（年级 120 人），两次获校三等奖学金（前 15%）。</li>
+    <li>相关课程包括数据结构、操作系统、数据库系统、计算机网络和软件工程。</li>
+  </ul>
+</div>
+
+<h2>实习经历</h2>
+<div class="entry">
+  <div class="entry-head">
+    <div><b>某中型互联网公司</b>　<span class="role">订单中台 · 后端开发实习生</span></div>
+    <div class="date">2025.06 – 2025.10</div>
+  </div>
+  <ul>
+    <li>在导师指导下，为订单查询接口接入 Redis 缓存。按用户 ID 和订单号组合设计缓存键，设置 30 分钟过期时间。</li>
+    <li>比对 binlog 排查订单脏读，定位到未触发缓存失效的订单更新入口。</li>
+    <li>编写上线前的订单查询压测脚本，参与使用布隆过滤器防止缓存穿透的方案讨论。</li>
+  </ul>
+</div>
+
+<h2>项目经历</h2>
+<div class="entry">
+  <div class="entry-head">
+    <div><b>教务选课系统</b>　<span class="role">三人课程项目 · 选课模块后端</span></div>
+    <div class="date">2024.09 – 2024.12</div>
+  </div>
+  <ul>
+    <li>使用 Spring Boot 和 MySQL 开发选课模块，处理多名学生同时选课时课程容量超卖的问题。</li>
+    <li>针对初版 synchronized 方案的性能问题，改用基于 version 字段的数据库乐观锁，限制并发选课时的名额扣减。</li>
+    <li>使用 JMeter 模拟 200 并发选课场景。课程项目评分为 92/100。</li>
+  </ul>
+</div>
+
+<h2>专业技能</h2>
+<div class="skills">
+  <p><b>后端开发</b>　实习和课程项目中使用 Java、Spring Boot 和 MySQL。</p>
+  <p><b>缓存与测试</b>　实践 Redis Cache-Aside 模式，使用 JMeter 模拟并发请求。</p>
+  <p><b>开发工具与语言</b>　Git、Python（课程作业），CET-6 489 分。</p>
+</div>
+</body>
+</html>

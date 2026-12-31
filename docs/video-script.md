@@ -1,4 +1,10 @@
-# offer-helper 宣传短片 · AI 生成讲解版（无需录屏）
+# offer-helper 演示短片
+
+已发布的 [68 秒演示](https://github.com/dominciyue/resume_skill/releases/download/v1.1.0/offer-helper-demo.mp4) 为无声字幕版。画面按「原句 → 项目笔记 → 体检改写 → Git 核对 → JD 匹配 → 逐题追问 → 复练对比 → 试用入口」组织。材料见[对话样例](../examples/demo.md)和[仓库核对记录](../examples/github-intake-example.md)。这是案例演示，不是真人用户访谈。
+
+## 旧版宣传文案备选
+
+以下是最初的创意草案。拍摄时以 [README](../README.md) 中最新的安装方式、隐私说明和功能范围为准。
 
 目标：45–60 秒，AI 一键生成、AI 配音、2–3 个干净转场，讲清 skill 能干什么；
 真实使用体验交给观众自己去用。发抖音 / B站 / 小红书。
