@@ -10,10 +10,10 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True
-from project_map import changes, inventory
+from project_map import changes, inventory, snapshot
 
 
-def inspect(repo, authors=(), limit=300, ref="HEAD", base=None, offset=0):
+def inspect(repo, authors=(), limit=300, ref="HEAD", base=None, offset=0, focus="", path=""):
     names = {name.encode("utf-8") for name in authors if name.strip()}
     if (authors and not names) or not 1 <= limit <= 5000 or offset < 0:
         raise ValueError("作者名不能为空，扫描上限为 1 到 5000，偏移量不得为负。")
@@ -67,8 +67,19 @@ def inspect(repo, authors=(), limit=300, ref="HEAD", base=None, offset=0):
     head = resolve(ref)
     boundary = resolve(base) if base else None
     revision = f"{boundary}..{head}" if boundary else head
-    tree = git("ls-tree", "-r", "-z", "--name-only", head, "--")
-    project = inventory(tree.decode("utf-8", errors="replace").split("\0")[:-1])
+    if focus or path:
+        entries = []
+        for record in git("ls-tree", "-rlz", head, "--").split(b"\0")[:-1]:
+            meta, name = record.split(b"\t", 1)
+            mode, obj, sha, size = meta.decode("ascii").split()
+            if obj == "blob":
+                entries.append({"mode": mode, "sha": sha, "size": int(size) if size.isdigit() else None,
+                                "path": name.decode("utf-8", errors="replace")})
+        project = inventory(e["path"] for e in entries)
+        snapshot(project, entries, lambda sha: git("cat-file", "blob", sha), focus, path)
+    else:
+        tree = git("ls-tree", "-r", "-z", "--name-only", head, "--")
+        project = inventory(tree.decode("utf-8", errors="replace").split("\0")[:-1])
     # Emails are used only to detect collisions and never emitted, even in hashed form.
     fmt = "%H%x00%an%x00%as%x00%P%x00%(trailers:key=Co-authored-by,keyonly,separator=%x2C)%x00%ae"
     data = git("log", "--no-patch", "--no-merges", "--no-decorate", "-z",
@@ -123,6 +134,8 @@ def main():
     parser.add_argument("--offset", type=int, default=0, help="本地命中列表偏移，或 API 每页候选偏移")
     parser.add_argument("--page", type=int, default=1, help="GitHub API 页码")
     parser.add_argument("--project", help="用于核对导入目标的简短项目代号，不传给 GitHub")
+    parser.add_argument("--focus", default="", help="在选定版本按技术关键词匹配实现与测试，最多读 8 个文件")
+    parser.add_argument("--path", default="", help="优先核对指定版本中的源文件相对路径")
     args = parser.parse_args()
     try:
         if args.project is not None and (not re.fullmatch(r"[\w][\w .-]{0,49}", args.project)
@@ -134,12 +147,12 @@ def main():
             from public_repo import fetch, fetch_gh, inspect_public
             result = inspect_public(args.repo, args.login, args.ref,
                                     30 if args.limit is None else args.limit, args.page, args.offset,
-                                    fetch_gh if args.gh else fetch)
+                                    fetch_gh if args.gh else fetch, args.focus, args.path)
         else:
             if args.login or args.gh or args.page != 1:
                 raise ValueError("本地仓库请用 --author 和 --offset。")
             result = inspect(args.repo, args.author, 300 if args.limit is None else args.limit,
-                             args.ref or "HEAD", args.base, args.offset)
+                             args.ref or "HEAD", args.base, args.offset, args.focus, args.path)
         if args.project:
             result["project_id"] = args.project.strip()
         sys.stdout.buffer.write((json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))

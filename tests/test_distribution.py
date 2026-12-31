@@ -35,7 +35,7 @@ class DistributionTests(unittest.TestCase):
                 for p in (path, page)).encode())
             html = page.read_text(encoding="utf-8")
             self.assertNotIn("<script src=", html)
-            for script in ("coach.js", "lab.js"):
+            for script in ("claims.js", "coach.js", "lab.js"):
                 self.assertIn((SKILL / "scripts" / script).read_text(encoding="utf-8"), html)
             with ZipFile(path) as archive:
                 self.assertIsNone(archive.testzip())

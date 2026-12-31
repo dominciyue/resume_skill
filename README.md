@@ -33,20 +33,24 @@
 
 ## 用自己的项目练一轮
 
-1. **项目证据**。填入本人动作、出处和数据口径。课程报告、组内分工、可公开的 PR 都能用。导入 Git 报告后，点某个改动会先标记为「待核实」，查过代码和分工后再确认。
-2. **简历体检**。粘贴这一个项目的原句。对照每项的风险和出处，修正角色、上线范围、单位或基线。练习室按原文保守匹配，可复算部分单组对照。同义改写、因果关系和代码含义交给 Skill 进一步核实。
-3. **面试复练**。从一条风险点进入练习。先口述，写下要点，再按标准自评。内置 12 个考点、36 个情境。优先复练卡住和用过提示的题。切换岗位、实习或校招阶段、简历版本时分开统计。关闭前按需「导出进度」，下次导入同一文件继续。
+1. **项目证据**。导入 Git 报告，点选实现或测试位置，先记为「待核实」。确认个人分工后再改类型并勾选核对。写了测试、执行过测试、这次执行通过分别需要依据。修改事实或出处后要重新确认。
+2. **简历体检**。每次贴一个项目。练习室会标出原句和部分常见等义写法，改写稿保留证据原文。把同条件前后值填在口径栏。例如 80% 到 90% 相差 10 个百分点，相对提升 12.5%。可复算部分时间、速率、百分率和倍数。缺少可比数据时，先写清做过的工作。
+3. **面试复练**。从风险点进入 17 个考点、51 个情境。写下首答后点「根据回答追问」，试着解释自己刚才下的结论。首答和补答分开记录，按首答自评。上次答案在看提示或结束作答后才出现。切换岗位、阶段或简历版本时分开统计。关闭前按需「导出进度」，下次导入继续。
+
+例如，回答「需求写着 200 并发，所以已经稳定支撑 200 人」时，练习室会追问实际运行记录。离线规则只负责选题和记录，无法判断技术答案是否正确。想结合代码深入追问，可交给 Skill。[查看 v1.3 的实测范围和局限](docs/validation-v1.3.md)。
 
 ### 可选 · 从 Git 报告开始
 
 在解压后包含 `SKILL.md` 的目录中执行。按需选一条，替换路径、身份和项目代号。把输出放在自己的私有目录，用练习室「项目证据 → 读取 Git 报告」导入。
 
 ```sh
-python scripts/git_evidence.py "/path/to/repo" --author "Git 显示名" --project "选课系统" > project.json
-python scripts/git_evidence.py https://github.com/owner/repo/pull/18 --login username --project "选课系统" > project.json
+python scripts/git_evidence.py "/path/to/repo" --author "Git 显示名" --project "选课系统" --focus "并发选课" > project.json
+python scripts/git_evidence.py https://github.com/owner/repo/pull/18 --login username --project "选课系统" --path src/CourseService.java > project.json
 ```
 
-本地用 `--ref feature/enroll --base main` 只看分支独有历史。公开仓库或 PR 默认匿名读取 GitHub，限流时可改用本地副本，或自行加 `--gh` 使用已登录的 GitHub CLI。省略身份只看项目，不会把提交归到个人。报告含短线索、版本和相对路径，不输出代码正文或作者邮箱。历史、文件和差异有取样限制，详见[核对范围](offer-helper/skills/offer-helper/experience/github.md)。
+`--focus` 在指定版本的文件树中按技术词查找实现和测试，`--path` 可点名仓库内的源文件。最多读取 5 个实现和 3 个测试。关键词在本机匹配，访问 GitHub 时只用选中对象的 ID 读取内容。行号供回查，不能证明实现有效或归属本人。省略这两个选项仍只给目录概况和提交样本。
+
+本地用 `--ref feature/enroll --base main` 只看分支独有历史。快照仍覆盖所选版本，PR 快照同样可能包含继承的代码。公开仓库或 PR 默认匿名读取 GitHub，限流时可改用本地副本，或自行加 `--gh` 使用已登录的 GitHub CLI。省略身份只看项目。报告不输出代码正文或作者邮箱。详见[核对范围](offer-helper/skills/offer-helper/experience/github.md)。
 
 [完整对话示例](examples/demo.md) · [v1.1 的 68 秒演示](https://github.com/dominciyue/resume_skill/releases/download/v1.1.0/offer-helper-demo.mp4) · [校招工作流](offer-helper/skills/offer-helper/references/campus.md)
 
@@ -98,7 +102,7 @@ python scripts/git_evidence.py https://github.com/owner/repo/pull/18 --login use
 
 ```sh
 python -m unittest discover -s tests -v
-node --test tests/coach.test.cjs
+node --test tests/coach.test.cjs tests/claims.test.cjs
 python tools/build_release.py
 ```
 
