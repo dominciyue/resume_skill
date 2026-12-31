@@ -1,110 +1,82 @@
 # offer-helper · 上岸 Offer 助手
 
-> 装进 Claude 里的免费求职教练——经历库只写一次，每个 JD 秒级定制简历，
-> 再用反向追问式压力面试把简历"焊牢"。
+把做过的项目写进简历，再练到能讲清楚。适合准备实习、校招和转岗的中文求职者。
 
-一个中文求职 [Agent Skill](https://www.anthropic.com/news/skills)，适合
-**秋招 / 春招 / 实习 / 跳槽** 的大学生和年轻职场人。兼容 Claude Code、
-Claude.ai、Cursor、Codex 等支持 Agent Skills 标准的运行时。
+**[下载 Skill 安装包](https://github.com/dominciyue/resume_skill/releases/latest/download/offer-helper.zip)**　·　[看 68 秒演示](https://github.com/dominciyue/resume_skill/releases/download/v1.1.0/offer-helper-demo.mp4)　·　[看一页简历](examples/resume.pdf)　·　[看完整对话示例](examples/demo.md)
 
-## 它能做什么
+不必先整理整份简历。装好后，先贴一句你最怕被面试官追问的话。下面这位同学做过 JMeter 测试，笔记里没写系统上线，也没说有真实用户。
 
-| 模块 | 做什么 | 和"直接问 ChatGPT"的区别 |
-|------|--------|--------------------------|
-| 📇 经历库 | 摄入你的**简历 / GitHub 仓库 / 其他文档**，整合成一份经历库，之后可不断追加 | 不用每次重新粘贴材料，简历和面试共享同一份可溯源素材 |
-| 📄 定制简历 | 粘贴 JD → 分析关键词 → STAR 量化改写 → 出 A4 简历 + 匹配度报告 | **严格防虚构**：只重组真实经历，缺数据宁可留白 |
-| 🎤 模拟面试 | 一整场：**自我介绍 → 大厂式技术深挖 → 行为面/HR面 → 反向提问**，全程只针对你简历的真实内容 | 不是背面经，而是把简历里撑不住追问的地方提前补牢；结束给可执行的行动清单 |
+[![体检示例。原文“支撑 200 人同时在线选课”缺乏依据，改为“用 JMeter 模拟 200 并发选课场景”。](examples/checkup.png)](examples/demo.md)
 
-闭环：**摄入材料建库 → 简历 → 面试 → 漏洞反哺经历库**，经历库越用越厚。
+*图中为测试材料。可对照[原始笔记](tests/fixtures/profile-cs-newgrad.md)查看判断依据。*
 
-> **两种运行环境，能力有差异**（很重要）：
-> - **Claude Code / Cursor 等（有文件系统）**：经历库与简历会**真正存到你电脑上**
->   `~/offer-helper-data/`，跨对话自动记住，可一直追加；能自动 `git clone` 读你的
->   GitHub 仓库。这是体验最完整的方式。
-> - **Claude.ai 网页版（无文件系统）**：用起来一样，但**经历库存不到你电脑**——
->   助手会把经历库文本发给你，请自己存进备忘录/文档，下次开新对话贴回来继续；
->   读 GitHub 仓库可能需要你把 README/技术栈粘给它。别担心，它会如实告诉你当前
->   环境能做什么。
+## 直接试一句
 
-## 30 秒上手
-
-```
-你：这是我的简历(上传 resume.pdf)，还有我的 GitHub：github.com/me/project，帮我建经历库
-助手：（读取简历+仓库，抽取整合成经历库，只就缺失的量化数据问你几个问题，
-      存到 ~/offer-helper-data/profile.md 并告诉你路径；网页版则把文本发你自存）
-
-你：（粘贴一段 JD）帮我投这个岗位
-助手：
-  ① JD 关键词权重表（哪些是硬门槛/核心/加分）
-  ② 简历 HTML（存为 resume-公司-日期.html；按「导出 PDF」三步变成可投递 PDF）
-  ③ 匹配度报告：命中了哪几条、缺口在哪、怎么补
-
-你：用我刚生成的这份简历模拟面试
-助手：（确认基准简历后，扮演大厂面试官，对简历每段经历层层追问）
-  → 结束后给：四维评分 + 简历漏洞清单 + 经历库回改建议
+```text
+帮我做简历体检。我写的是「主导教务系统上线，支撑 200 人同时在线选课」。
+实际是三人课程项目，我负责选课后端，用 JMeter 模拟了 200 并发。
+请给我一个有依据的版本，再问我一道面试题。先不保存。
 ```
 
-简历是 `.html`，**怎么变成能投的 PDF**：见 [`导出指南`](offer-helper/skills/offer-helper/references/export-guide.md)
-（浏览器打印 → 另存为 PDF，1 分钟，记得勾「背景图形」）。
-
-📖 **工作原理示意**（含大厂面试"由浅及深"提问阶梯）：[`examples/demo.md`](examples/demo.md)
-　｜　**发个 GitHub 仓库就能建经历库**：[`examples/github-intake-example.md`](examples/github-intake-example.md)
+| 你现在想做什么 | 可以这样说 | 你会得到什么 |
+| --- | --- | --- |
+| 检查一句话 | 这句写得夸张吗？ | 风险、依据、保守改写和可能的追问 |
+| 从项目提取经历 | 这是 GitHub 仓库和我提交的 PR，哪些能写？ | 项目概览、改动位置、分工待核实项和面试题。[看实测](examples/github-intake-example.md) |
+| 复用旧材料 | 帮我把旧简历、仓库和项目报告合成经历库 | 按来源整理的个人材料，后续可增量更新 |
+| 投一个岗位 | 这是 JD，帮我生成一页后端简历 | A4 简历、匹配依据、硬门槛和补齐建议。[看匹配报告](examples/demo.md) |
+| 练面试 | 只练订单缓存，一次问一题 | 沿实际经历追问，结束后指出哪里解释不清。也能练自我介绍、行为面和反问 |
+| 接着上次练 | 这是上次摘要，换个情境再考我 | 对比同一考点的独立回答和提示依赖，给出下一次练习目标 |
 
 ## 安装
 
-**方式一 · Claude Code 插件市场（一行安装，推荐）：**
-```
+### Claude Code
+
+在 Claude Code 对话框内依次执行，然后重开会话或运行 `/reload-plugins`。
+
+```text
 /plugin marketplace add dominciyue/resume_skill
 /plugin install offer-helper@resume-skill-marketplace
 ```
-装好后在对话里说"帮我准备求职"即可触发。更新：`/plugin marketplace update resume-skill-marketplace`。
 
-**方式二 · Claude.ai 网页 / 桌面版（无需命令行）：**
-1. 在本仓库页面点绿色 **Code → Download ZIP**，解压。
-2. 进入 `offer-helper/skills/offer-helper/`，把这个文件夹**压成 zip**（确保 zip
-   解开后第一层就是 `SKILL.md`，不要多套一层目录）。
-3. 在 Claude.ai → **Settings → Capabilities → Skills** 上传该 zip。
-   （若找不到 Skills 入口，说明你的账号类型暂不支持上传自定义 skill，请改用
-   方式一或方式三。）
-4. 装好后在对话里说一句"**帮我准备求职**"，助手会主动开始建经历库 = 成功。
+更新时依次使用 `/plugin marketplace update resume-skill-marketplace` 和 `/plugin update offer-helper@resume-skill-marketplace`。[插件安装说明](https://code.claude.com/docs/en/plugins/install)
 
-**方式三 · Claude Code 手动安装：**
-```bash
-git clone git@github.com:dominciyue/resume_skill.git
-cp -r resume_skill/offer-helper/skills/offer-helper ~/.claude/skills/offer-helper
+### Claude 网页版
+
+1. 下载 [offer-helper.zip](https://github.com/dominciyue/resume_skill/releases/latest/download/offer-helper.zip)，保留压缩包。GitHub 自动提供的 Source code 包含整个仓库，请选文件名为 `offer-helper.zip` 的附件。
+2. 在 [Claude Plugins](https://claude.ai/plugins) 中选择 **Add → Upload plugin** 上传。旧界面可在 **Customize → Skills** 下新增并上传技能。入口受账号和组织设置影响，见 [Claude 官方说明](https://support.claude.com/en/articles/12512180-use-skills-in-claude)。
+3. 启用后开新对话，粘贴上面的体检示例。若当前会话不能读取仓库，粘贴脱敏的 PR 摘要和本人分工即可。
+
+### Codex、Cursor 或手动安装
+
+下载 [offer-helper.zip](https://github.com/dominciyue/resume_skill/releases/latest/download/offer-helper.zip) 并解压一次。复制**包含 `SKILL.md` 的整个 `offer-helper` 文件夹**到下面任一位置。Windows 上 `~` 对应你的用户目录。已有同名技能时先备份自定义改动。
+
+| 工具 | 个人安装后的入口 | 只在某个项目里使用 |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `~/.agents/skills/offer-helper/SKILL.md` | `.agents/skills/offer-helper/SKILL.md` |
+| [Cursor](https://cursor.com/docs/skills) | `~/.cursor/skills/offer-helper/SKILL.md` | `.cursor/skills/offer-helper/SKILL.md` |
+| Claude Code | `~/.claude/skills/offer-helper/SKILL.md` | `.claude/skills/offer-helper/SKILL.md` |
+
+重开会话并输入「用 offer-helper 检查这句话」。如从源码安装，复制 [offer-helper/skills/offer-helper/](offer-helper/skills/offer-helper/)，外层是插件目录。一个环境选一种安装方式即可。
+
+## 数据、费用与限制
+
+- 本项目按 MIT 许可提供，不需要单独注册账号。所用 AI 工具可能有订阅、调用费用和权限限制。体检、改写和面试无需 Python。核对本地 Git 历史时可选用 [只读脚本](offer-helper/skills/offer-helper/scripts/git_evidence.py)，需要 Python 3.9+ 和 Git，缺少它仍可用提交或 PR 片段。
+- **先脱敏再使用。** 文件存到本地时，输入和工具读取的内容仍可能由所选模型服务处理。请隐去电话、住址和公司内部信息，不发送密码、令牌、未获准分享的代码或他人简历。检索 GitHub 时会访问对应服务。
+- 体检默认只在对话里展示。使用私有持久目录时，经历库在 `~/offer-helper-data/profile.md`，简历在同一目录。选择保存的复练摘要在 `interviews/` 下，每轮一份。可自行备份、修改或删除对应文件。聊天记录和云端数据需按所用服务单独管理。
+- 没有持久目录时，复制 Markdown 摘要留存，下次粘贴即可继续。无法直接生成 PDF 时拿到 HTML 后按[导出指南](offer-helper/skills/offer-helper/references/export-guide.md)打印。
+- 模型可能误判经历或归属，投递前请核实本人分工、数字和日期。技能不代投，也不自动联系招聘方。
+
+## 试用与贡献
+
+最有帮助的反馈是**哪一句判断错了，或你在哪一步停下了**。[提交脱敏反馈](https://github.com/dominciyue/resume_skill/issues/new/choose) · [试用任务与记录方式](docs/pilot.md) · [验收场景](tests/acceptance.md)
+
+开发者可用 Python 3.9+ 和 Git 在仓库根目录运行以下命令。安装包只含技能、模板、可选脚本和许可文件。
+
+```sh
+python -m unittest discover -s tests -v
+python tools/build_release.py
 ```
 
-> ⚠️ **更新 skill 前注意**：你的经历库存在 `~/offer-helper-data/`（独立于 skill
-> 目录），所以重装/更新 **不会动到你的经历库**，放心覆盖。
+下一轮优先验证贡献归属、不同岗位的改写质量和复练体验。欢迎提交匿名测试样例和可复现的问题。
 
-**Cursor / Codex 等：** 将 `offer-helper/skills/offer-helper/` 放入对应工具的
-skills 目录（遵循 Agent Skills 标准，根目录含 `SKILL.md` 即可）。
-
-## 隐私
-
-- **你的经历库只存在本机** `~/offer-helper-data/`（网页版则在你自己保管的文本里），
-  不上传、不外发。
-- 本 skill 是**纯文本规则**：全部是 Markdown 指令 + 1 个 HTML 简历模板，
-  无任何网络请求代码，可自行审计（`grep -ri "http\|fetch\|curl" offer-helper/`）。
-
-## 关于"防虚构"
-
-简历造假会在背调和压力面试中穿帮，所以本工具**拒绝帮你编造**数字、
-头衔、没用过的技术或不存在的项目——这是 feature 不是 bug。缺数据时它会
-引导你回忆真实细节，或如实用定性表述，并在匹配度报告里标出缺口和补齐
-建议。压力面试模块就是用来提前演示"哪些表述会被问穿"的。
-
-## Roadmap
-
-- [ ] 分行业面经题库（互联网 / 快消 / 金融 / 国企）
-- [ ] 英文简历与英文面试模式
-- [ ] 考公搭子 skill（复用经历库结构：职位匹配 + 申论批改 + 备考计划）
-
-## 贡献
-
-欢迎 PR，尤其是**各行业的 JD 分析样本**和**面试追问策略**。
-经历库模板、改写规则、面试流程都是纯 Markdown，改起来很轻。
-
-## License
-
-MIT
+[MIT 许可](LICENSE)

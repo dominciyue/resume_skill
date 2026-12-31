@@ -3,7 +3,7 @@
   排版与内容标准见 references/resume-quality.md，务必逐条对照。要点：
   1. section 段数不固定：用户有几段实习/项目就复制几遍整个 <div class="entry"> 块，
      不要因为模板只画了 1 段就丢经历；经历多时只留 3 段最匹配的。
-  2. 每段 3-5 条 bullet、每条 ≤2 行；bullet 用 XYZ/STAR：强动词 + 量化结果 + 方法。
+  2. 每段建议 3-5 条，素材不足可少写。每条 ≤2 行，按真实动作、方法和结果组织。
   3. profile.md 标「量化结果: 暂缺」的经历用定性表述，不要补数字。
   4. 模块顺序：应届=教育→实习→项目→技能（删掉 summary 块）；
      社招=summary→工作→项目→技能→教育（把教育块移到最后，GPA 通常删）。
@@ -18,6 +18,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{姓名}} - {{求职岗位}}</title>
 <style>
   @page { size: A4; margin: 18mm 18mm; }
@@ -25,7 +26,7 @@
   body {
     font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif;
     font-size: 10.5pt; line-height: 1.45; color: #000;
-    max-width: 210mm; margin: 0 auto; padding: 18mm;
+    max-width: 210mm; margin: 0 auto; padding: 18mm; overflow-wrap: anywhere;
   }
   header { text-align: center; margin-bottom: 4px; }
   h1 { font-size: 21pt; color: #1f3a5f; letter-spacing: 1px; }
@@ -38,7 +39,8 @@
   .entry { margin-bottom: 9px; break-inside: avoid; page-break-inside: avoid; }
   h2 { break-after: avoid; page-break-after: avoid; }
   li { break-inside: avoid; }
-  .entry-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .entry-head { display: flex; justify-content: space-between; align-items: baseline;
+                gap: 4px 12px; flex-wrap: wrap; }
   .entry-head .left b { font-size: 10.5pt; }
   .entry-head .left .role { color: #333; font-weight: normal; }
   .entry-head .date { color: #555; font-size: 9.5pt; white-space: nowrap; }
@@ -46,6 +48,7 @@
   li { margin-bottom: 3px; }
   .skills p { margin-bottom: 3px; }
   .skills b { color: #1f3a5f; }
+  @media screen and (max-width: 650px) { body { padding: 20px; } }
   @media print { body { padding: 0; } a { color: #1f3a5f !important; } }
 </style>
 </head>

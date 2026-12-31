@@ -30,7 +30,7 @@
 ```
 
 **travisvn/awesome-claude-skills**（Community Skills → Individual Skills，
-格式 `**[名称](链接)** - 描述`）：
+格式为加粗的项目链接和英文简介）：
 ```markdown
 - **[offer-helper](https://github.com/dominciyue/resume_skill)** - Chinese job-hunting skill: ingests your resume / GitHub repos / docs into a persistent experience library, tailors STAR-quantified resumes to any JD (strict anti-fabrication), and runs big-tech-style progressive ("由浅及深") mock interviews grounded in your actual resume.
 ```
@@ -76,9 +76,9 @@ early-career). It covers the full loop:
 - **Strict anti-fabrication**: every bullet must trace back to real source
   material; missing numbers stay blank rather than being invented. Verified by
   4 end-to-end acceptance scenarios in `tests/`.
-- **Cross-runtime aware**: degrades honestly on Claude.ai web (no filesystem)
-  vs. Claude Code / Cursor (persistent `~/offer-helper-data/`).
-- Pure Markdown + one HTML template, no network code — auditable in minutes.
+- **Resume checkup**: flag unsupported claims without building a profile first.
+- **Interview practice**: compare independent answers across sessions using opt-in notes.
+- Markdown instructions, a printable HTML template and an optional read-only Python helper for local Git history.
 
 ## Links
 - Repo: https://github.com/dominciyue/resume_skill
@@ -101,8 +101,9 @@ offer-helper（上岸 Offer 助手）是一个面向求职者（学生 / 年轻�
 ## 差异化
 - **严格防虚构**：每条都要溯源到真实材料，缺数字宁可留白也不编造；含 4 套
   端到端验收场景。
-- **跨运行时诚实降级**：区分有/无文件系统环境，网页版如实告知无法持久化。
-- 纯 Markdown + 1 个 HTML 模板，无网络代码，可几分钟内审计。
+- **简历体检**：可以直接检查一句话，列明依据、改法和可能的追问。
+- **跨轮次复练**：用户可自行保管摘要，下次接着练。
+- Markdown 指令和 HTML 模板，附可选的本地 Git 历史核对工具。
 
 ## 链接
 - 仓库：https://github.com/dominciyue/resume_skill
@@ -114,7 +115,7 @@ offer-helper（上岸 Offer 助手）是一个面向求职者（学生 / 年轻�
 ## 提交前自查
 
 - [ ] README 顶部有清晰的一句话定位与安装步骤 ✅
-- [ ] 仓库可被 `cp -r offer-helper ~/.claude/skills/` 直接安装 ✅
-- [ ] 有 LICENSE（MIT）✅
+- [ ] 已核对 Release 的 `offer-helper.zip` 解压后入口为 `offer-helper/SKILL.md`
+- [ ] 已核对仓库和插件声明的 MIT 许可
 - [ ] 有可跑通的示例（examples/）✅
 - [ ] 遵守目标合集的贡献规范（看其 CONTRIBUTING / PR 模板，按字母序或分类插入）

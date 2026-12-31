@@ -1,0 +1,35 @@
+name: 报告问题
+description: 安装失败、内容失实、排版错误或复练异常
+title: "[问题] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        GitHub Issue 会公开显示。请把公司、姓名、联系方式和内部数据换成虚构内容，切勿上传原简历、凭据或未经许可的代码。
+  - type: input
+    id: environment
+    attributes:
+      label: 使用工具、版本和安装方式
+      placeholder: 例如，Windows / Claude Code / offer-helper 1.1.0 / 插件市场
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 最短复现步骤和脱敏输入
+      placeholder: 只提供重现现象所需的最少信息。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果或错误提示
+      description: 请检查错误信息中是否含有用户名、绝对路径、密钥或其他个人信息。
+    validations:
+      required: true

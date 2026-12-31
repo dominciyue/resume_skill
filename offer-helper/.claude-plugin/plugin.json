@@ -1,8 +1,7 @@
 {
   "name": "offer-helper",
-  "displayName": "上岸 Offer 助手",
-  "description": "中文求职助手：摄入简历/GitHub 仓库/文档建立可持久化经历库，针对 JD 生成高质量 STAR 量化简历（严格防虚构），并基于你的简历做大厂面试官式由浅及深的深挖面试。",
-  "version": "1.0.0",
+  "description": "中文求职助手。检查简历里经不起追问的表述，核对 GitHub 贡献，按岗位定制简历，围绕真实经历模拟面试和复练。",
+  "version": "1.1.0",
   "author": {
     "name": "dominciyue"
   },
