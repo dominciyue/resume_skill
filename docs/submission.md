@@ -1,121 +1,20 @@
-# 提交收录素材（投递到各 Agent Skills 合集）
+# 邀请计算机专业学生试用
 
-把 offer-helper 提交到下列合集，是触达目标用户（求职的年轻人）的主渠道。
-每个仓库的 list 格式略有不同，下面给好现成文案，按目标仓库选用。
+先看[试用任务](pilot.md)和[反馈区](https://github.com/dominciyue/resume_skill/issues/5)。把学生实际碰到的一个问题讲清楚，再给对应示例。
 
-## 目标合集（优先级从高到低）
+| 场景 | 有用的第一问 | 直接体验 |
+| --- | --- | --- |
+| 选课后端 | 200 并发压测可以写成 200 人同时在线吗？ | [后端示例](https://dominciyue.github.io/resume_skill/#backend) |
+| 前端看板 | 团队做的看板，哪些功能能写成独立完成？ | [前端示例](https://dominciyue.github.io/resume_skill/#frontend) |
+| 文档检索 | 前五条命中率 82%，能说明回答准确率吗？ | [检索示例](https://dominciyue.github.io/resume_skill/#ai) |
 
-1. **laolaoshiren/claude-code-skills-zh** —— 中文合集，最对口，受众重合度最高
-2. **travisvn/awesome-claude-skills** —— 英文主力合集
-3. **karanb192/awesome-claude-skills** —— 用 ⭐ 评级、强调 verified
-4. **VoltAgent/awesome-agent-skills** —— 1000+ 跨运行时合集
-5. **ComposioHQ/awesome-claude-skills**
+## 可供介绍的事实
 
----
+offer-helper 帮准备实习和校招的计算机专业学生核对项目经历，按岗位整理可用事实，再围绕首答做一道追问。网页版用本地规则和自评，免安装。离线版本可断网运行。可选的 AI Skill 支持结合已获授权的仓库和项目资料做深入练习。
 
-## 一句话 list 条目（中文合集用）
+## 发布和跟进
 
-```markdown
-- [offer-helper（上岸 Offer 助手）](https://github.com/dominciyue/resume_skill) —
-  中文求职 skill：摄入简历/GitHub 仓库/文档建立可持久化经历库，针对 JD 做
-  STAR 量化简历（严格防虚构），并基于你的简历做大厂面试官式压力追问。
-```
-
-### 按目标仓库格式定制的条目（即贴即用）
-
-**laolaoshiren/claude-code-skills-zh**（第三方技能表，分类放「🌏 中文专属」，
-表格列 = 技能 / 说明）：
-```markdown
-| [offer-helper](https://github.com/dominciyue/resume_skill) | 中文求职助手：摄入简历/GitHub仓库/文档建经历库，按JD生成STAR量化简历（严格防虚构），并做大厂式由浅及深的深挖面试 |
-```
-
-**travisvn/awesome-claude-skills**（Community Skills → Individual Skills，
-格式为加粗的项目链接和英文简介）：
-```markdown
-- **[offer-helper](https://github.com/dominciyue/resume_skill)** - Chinese job-hunting skill: ingests your resume / GitHub repos / docs into a persistent experience library, tailors STAR-quantified resumes to any JD (strict anti-fabrication), and runs big-tech-style progressive ("由浅及深") mock interviews grounded in your actual resume.
-```
-
-## 一句话 list 条目（英文合集用）
-
-```markdown
-- [offer-helper](https://github.com/dominciyue/resume_skill) — Chinese-language
-  job-hunting skill. Ingests your resume / GitHub repos / docs into a persistent
-  experience library, tailors STAR-quantified resumes to any JD (strict
-  anti-fabrication), and runs big-tech-style pressure mock interviews grounded
-  in your actual resume.
-```
-
-## 分类放置建议
-
-多数合集按类别分节。offer-helper 应归入 **Career / Job Search / Writing /
-Productivity** 一类；中文合集可放「生活/求职」或「文档写作」类目下。
-
----
-
-## PR 标题
-
-```
-Add offer-helper — a Chinese job-hunting skill (resume tailoring + mock interview)
-```
-
-## PR 正文（英文）
-
-```markdown
-## What it is
-offer-helper is a Chinese-language Agent Skill for job seekers (students &
-early-career). It covers the full loop:
-
-1. **Ingest** — pull your resume, GitHub repos, and other docs into one
-   persistent, incrementally-updatable experience library.
-2. **Tailor resume** — analyze a JD, rewrite matching experiences in quantified
-   STAR form, output an A4 HTML resume + a match report.
-3. **Mock interview** — a big-tech interviewer that probes your *actual* resume,
-   surfacing claims that won't survive follow-up questions.
-
-## Why it's different
-- **Strict anti-fabrication**: every bullet must trace back to real source
-  material; missing numbers stay blank rather than being invented. Verified by
-  4 end-to-end acceptance scenarios in `tests/`.
-- **Resume checkup**: flag unsupported claims without building a profile first.
-- **Interview practice**: compare independent answers across sessions using opt-in notes.
-- Markdown instructions, a printable HTML template and an optional read-only Python helper for local Git history.
-
-## Links
-- Repo: https://github.com/dominciyue/resume_skill
-- Walkthrough demo: examples/demo.md
-- GitHub-repo intake example: examples/github-intake-example.md
-```
-
-## PR 正文（中文合集用）
-
-```markdown
-## 这是什么
-offer-helper（上岸 Offer 助手）是一个面向求职者（学生 / 年轻职场人）的中文
-求职 skill，覆盖完整闭环：
-
-1. **摄入建库**：把简历 / GitHub 仓库 / 其他文档整合成一份可持久化、可增量
-   更新的经历库。
-2. **定制简历**：分析 JD，用 STAR 量化改写匹配经历，产出 A4 简历 + 匹配度报告。
-3. **大厂面试**：面试官只针对你这份简历的具体内容层层追问，逼出撑不住的表述。
-
-## 差异化
-- **严格防虚构**：每条都要溯源到真实材料，缺数字宁可留白也不编造；含 4 套
-  端到端验收场景。
-- **简历体检**：可以直接检查一句话，列明依据、改法和可能的追问。
-- **跨轮次复练**：用户可自行保管摘要，下次接着练。
-- Markdown 指令和 HTML 模板，附可选的本地 Git 历史核对工具。
-
-## 链接
-- 仓库：https://github.com/dominciyue/resume_skill
-- 演示：examples/demo.md
-```
-
----
-
-## 提交前自查
-
-- [ ] README 顶部有清晰的一句话定位与安装步骤 ✅
-- [ ] 已核对 Release 的 `offer-helper.zip` 解压后入口为 `offer-helper/SKILL.md`
-- [ ] 已核对仓库和插件声明的 MIT 许可
-- [ ] 有可跑通的示例（examples/）✅
-- [ ] 遵守目标合集的贡献规范（看其 CONTRIBUTING / PR 模板，按字母序或分类插入）
+- 先搜索目标社区里已有的项目链接，核对最新投稿规范、模板和允许的渠道。已有收录或待审投稿就跟进原链接。尊重社区的人工投稿要求和门槛。
+- [中文合集的收录记录](https://github.com/laolaoshiren/claude-code-skills-zh/pull/5)和[英文合集的提交记录](https://github.com/travisvn/awesome-claude-skills/pull/818)可用于查重。收录、机器人消息和维护者致谢不能算作试用。
+- 只在接受项目自荐的版面发帖。说明作者身份和示例性质，不索要简历、不群发私信、不把联系方式放入链接。有人指出问题时先复现，再回复结论和修复版本。
+- GitHub 的访问、克隆、下载和 Star 分开看。自动化、重复下载和维护者测试都会影响数字。单独统计有明确使用步骤的自愿反馈，记录是否隔天复练。无法确认来源时标记未知。

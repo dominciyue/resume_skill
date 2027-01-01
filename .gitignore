@@ -6,6 +6,7 @@ __pycache__/
 offer-helper-data/
 offer-session-*.json
 offer-checkup.txt
+offer-review-*.txt
 /project.json
 /offer-helper/skills/offer-helper/project.json
 .DS_Store
