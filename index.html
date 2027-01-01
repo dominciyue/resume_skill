@@ -1,0 +1,1630 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="拿一个课程项目试试简历体检和技术面试。前端、后端、AI 检索三个示例，无需注册，不用提交简历。">
+<link rel="icon" href="data:,">
+<title>把项目讲清楚 · offer-helper 项目练习室</title>
+<style>
+:root{--ink:#143b32;--muted:#566c64;--paper:#f5f6f1;--line:#d9e1da;--green:#16614e;--lime:#d3f59b;--alert:#a43120}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.64 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}
+button,select,input,textarea{font:inherit;color:inherit;min-width:0}
+button,select,summary{cursor:pointer}
+button{background:#fff;border:1px solid #cad7cd;border-radius:9px;padding:8px 15px;line-height:1.55;font-weight:600}
+button:hover{background:#edf5eb;border-color:#69897b}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--ink);color:white;border-color:transparent}
+button.primary:hover{background:#225c4d}
+button.subtle{border:0;background:transparent;color:var(--green);padding:6px 8px}
+button.danger{color:var(--alert)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #3d9285;outline-offset:2px}
+textarea,input,select{width:100%;border:1px solid #c9d4cc;border-radius:8px;background:white;padding:9px 12px}
+textarea{display:block;resize:vertical;min-height:80px;line-height:1.75}
+input::placeholder,textarea::placeholder{color:#71837c}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,3vw,35px);letter-spacing:-1px;line-height:1.35}
+h2{font-size:20px;line-height:1.45}h3{font-size:16px}
+small,.muted,.caption{color:var(--muted);font-size:13px}
+small{display:block}
+code{font-family:Consolas,monospace;font-size:.93em;overflow-wrap:anywhere}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{width:min(1160px,92%);margin:auto}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header .wrap{min-height:76px;padding:14px 0}
+.logo{font-size:22px;letter-spacing:-.7px;font-weight:750;display:flex;gap:10px;align-items:center}
+.logo:before{content:"";width:31px;height:31px;border-radius:8px;background:#123f33 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='none' stroke='%23d3f59b' stroke-width='3' d='M8 16l6 6L25 9'/%3E%3C/svg%3E") center/cover}
+.logo span{font-size:15px;letter-spacing:1px;font-weight:500;border-left:1px solid var(--line);padding-left:13px;margin-left:3px}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.intro{padding:29px 0 20px}
+.intro p{margin-top:6px;font-size:14px;color:var(--muted)}
+nav{display:flex;gap:28px;border-bottom:1px solid #d1dcd4;margin-bottom:22px}
+nav button{padding:12px 4px;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font-size:16px}
+nav b{margin-right:9px;font:600 14px Consolas}
+nav button[aria-current="step"]{color:var(--ink);border-color:var(--green)}
+.panel{padding:24px;background:white;border:1px solid var(--line);border-radius:17px;min-width:0}
+.panel>p,.title>p{margin:7px 0 0}
+.layout{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;align-items:start}
+.stack{display:grid;gap:16px;min-width:0}
+.stack>*{min-width:0}
+.field{display:grid;gap:5px;font-weight:600;font-size:14px}
+.field input,.field textarea,.field select{font-weight:400;font-size:15px}
+.grid{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+.label{font-size:12px;letter-spacing:1px;color:#61796e;font-weight:650}
+.badge{display:inline-flex;align-items:center;font-size:13px;font-weight:600;border-radius:6px;background:#e9f1eb;color:#1b5a48;padding:3px 9px;white-space:nowrap}
+.badge.高{color:#a23423;background:#ffe9e2}
+.badge.中{color:#88591c;background:#fff1cf}
+.badge.低{color:#1d6148;background:#e2f3e9}
+.card,.row{border-top:1px solid var(--line);padding-top:16px;overflow-wrap:anywhere}
+.row:first-child{border-top:none;padding-top:0}
+.row h3{display:flex;gap:10px;align-items:flex-start}
+.reason{margin-top:9px;color:#465e54;font-size:14px}
+.prompt{color:var(--green);font-weight:600;font-size:14px;margin-top:7px;display:inline-block}
+.dark{background:var(--ink);color:white;border:none}
+.dark .label,.dark small{color:#c0daca}
+.dark .primary{color:var(--ink);background:var(--lime)}
+.dark .primary:hover{background:white}
+.dark h2{font-size:24px}
+.dark textarea{color:var(--ink);background:#f7faf6}
+.dark .line{border-top:1px solid #547367;padding-top:15px}
+.lime{background:#e3f5ce;border-color:#cbe2b6}
+.result-text{white-space:pre-wrap;font-size:17px;line-height:1.8;overflow-wrap:anywhere}
+.notice{margin-top:14px;padding:13px 16px;background:#f0f5ed;border-radius:10px;font-size:14px;color:#36574b}
+.notice.warn{background:#fff0e4;color:#8e371c}
+.fact{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;background:#fbfcfa}
+.fact select{width:auto;padding:5px 8px}
+.fact textarea{min-height:62px;font-size:15px;padding:8px 10px;line-height:1.55}
+.fact input{font-size:14px;padding:7px 10px}
+.fact .grid{gap:9px}
+.fact .caption{font-size:12px}
+.fine{font-size:13px}
+.topic{border:0;background:none;text-align:left;font-weight:500;padding:10px;display:flex;width:100%;gap:9px;justify-content:space-between}
+.topic.active{background:#edf5e9;font-weight:650}
+.topic small{font-size:13px}
+.topic+.topic{margin-top:4px}
+.list{display:grid;gap:13px;overflow-wrap:anywhere}
+dialog{max-width:min(93vw,560px);width:100%;border:1px solid var(--line);border-radius:17px;color:var(--ink);padding:24px}
+dialog::backdrop{background:#0d2925a8}
+#message{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:9;background:#143b32;color:#fff;box-shadow:0 4px 20px #1235;padding:12px 18px;border-radius:12px;max-width:92vw}
+details summary{font-weight:600}
+details[open] summary{margin-bottom:10px}
+#tests,#gitList{max-height:480px;overflow:auto}
+#stageTitle{overflow-wrap:anywhere}
+footer{margin:22px 0 38px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.metrics{display:flex;gap:8px;flex-wrap:wrap}
+#anchor{font-size:14px;color:#d6eadc;overflow-wrap:anywhere}
+.dark button:not(.primary){color:var(--ink)}
+#qNote{min-height:110px}
+.fact input[type=checkbox]{width:auto;vertical-align:middle;margin-right:6px}
+#draft{white-space:pre-wrap}
+#jd{min-height:78px;font-size:14px}
+#jobList{max-height:460px;overflow:auto}
+#jobList h3{font-size:15px;overflow-wrap:anywhere}
+#jobList .row{margin-bottom:9px}
+#jobList small{display:block;margin:5px 0}
+#probeReview{overflow-wrap:anywhere}
+a{color:var(--green);text-underline-offset:4px;font-weight:600}
+.starter{margin:22px 0 0;background:#153e36;color:#f9fff6;border-radius:18px;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:30px;padding:23px 26px}
+.starter .label{color:var(--lime);font-size:13px}.starter h2{font-size:23px;margin:4px 0}
+.starter p{color:#d2e5dc;font-size:14px}.starter .actions{gap:6px}
+.starter button{border-color:#659184;background:#244f45;color:#fff;padding:8px 12px;font-size:14px}
+.starter button[aria-pressed=true],.starter button:hover{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.starter .pick{display:grid;gap:11px}
+.starter #startPractice{background:transparent;text-align:left;color:#fff;border:none;padding:0;font-size:15px;line-height:1.6;text-wrap:balance}
+.starter #startPractice:hover{text-decoration:underline;text-underline-offset:4px}
+.starter #startPractice::after{content:" →";color:var(--lime)}
+.recap-list{display:grid;gap:12px}.recap-list p{overflow-wrap:anywhere;white-space:pre-wrap}
+.recap-list small{font-weight:650;color:var(--green)}
+#limit{padding:4px 9px;font-size:14px}#omitted{margin:0}
+.support{font-size:14px;padding:14px 0;gap:12px;display:flex;align-items:center;flex-wrap:wrap}
+@media(max-width:820px){.starter{grid-template-columns:1fr;gap:14px;padding:18px;margin-top:14px}.starter h2{font-size:20px}.starter button{font-size:13px;padding:7px 10px}}
+.hint{background:#31584c;padding:12px 15px;border-radius:12px}
+summary,.list,.row,.notice,.hint{overflow-wrap:anywhere}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.wrap{width:92%}.panel{padding:19px}header .wrap{gap:7px}nav{gap:6px;justify-content:space-between;margin-bottom:16px}nav button{font-size:14px;padding:11px 3px}nav b{font-size:12px;margin-right:4px}.intro{padding:20px 0 12px}.actions{gap:6px}button{font-size:14px;padding:8px 12px}.fact .grid{grid-template-columns:1fr}.dark h2{font-size:21px}.logo{font-size:21px}.grid{gap:10px}.intro p{font-size:13px}#message{width:max-content}}
+@media(max-width:400px){nav b{display:none}.panel{padding:15px}.grid{grid-template-columns:1fr}header button{font-size:13px;padding:7px 9px}}
+</style>
+</head>
+<body>
+<header><div class="wrap flex">
+<div class="logo">offer-helper <span>项目练习室</span></div>
+<div class="actions"><button id="fresh" class="subtle">新建项目</button><button id="load">导入进度</button><button id="save" class="primary">导出进度</button></div>
+</div></header>
+<main class="wrap">
+<section class="starter" id="starter" aria-label="三分钟示例">
+<div><div class="label">3 分钟体验　/　虚构项目</div>
+<h2>这句简历，经得起追问吗？</h2><p id="exampleReason"></p></div>
+<div class="pick"><div class="actions" id="directions"></div>
+<button id="startPractice"></button></div>
+</section>
+<section class="intro flex">
+<div><h1 id="stageTitle"></h1><p id="context"></p></div>
+<div class="actions"><button id="demo" class="subtle">切换示例</button><button id="edit">编辑目标</button></div>
+</section>
+<nav aria-label="练习步骤">
+<button data-view="project"><b>01</b>项目证据</button><button data-view="audit"><b>02</b>简历体检</button><button data-view="drill"><b>03</b>面试复练</button>
+</nav>
+<section id="project" class="layout" hidden>
+<div class="stack">
+<div class="panel stack">
+<div class="title"><h2>从项目里找依据</h2><p class="muted">导入本技能生成的 Git 报告，或直接在右侧录入手头的笔记。代码、仓库凭据和个人简历都不用上传。</p></div>
+<div class="actions"><button class="primary" id="importGit">读取 Git 报告</button><button id="clearGit" hidden>移除报告</button></div>
+<details class="fine"><summary>怎么生成报告？</summary>
+<p>在解压后的 offer-helper 目录中运行，按实际情况替换示例值。使用公开链接时 Python 工具会访问 GitHub。</p>
+<p class="notice"><code>python scripts/git_evidence.py "/path/to/repo" --author "Git 显示名" --project "选课系统" --focus "并发选课" &gt; project.json</code></p>
+<p>用 --focus 指定技术关键词，也可用 --path 指定仓库内的源文件。快照线索和提交记录分别展示。关键词只在本机匹配。</p>
+<p class="notice"><code>python scripts/git_evidence.py https://github.com/owner/repo/pull/1 --login username --project "选课系统" &gt; project.json</code></p>
+<p>支持 UTF-8 或 Windows PowerShell 生成的 UTF-16LE 文件。请勿把报告提交到公开仓库。</p>
+</details>
+<div id="gitSummary" class="list"></div><div id="gitList" class="list"></div>
+</div>
+<div class="panel stack"><h2>沿着改动找答案</h2><div id="evidenceQuestions" class="list"></div></div>
+</div>
+<div class="panel stack">
+<div class="title"><div class="flex"><h2>我的事实清单</h2><button id="addFact">＋ 添加事实</button></div><p class="muted">每条只写一个已确认的动作或结果，注明出处。团队成果和待核实项不会进入改写稿。效果变化可在口径栏填同条件前后值，如 120ms → 60ms。</p></div>
+<div id="facts" class="stack"></div>
+<button data-view="audit" class="primary">用这些事实检查简历 →</button>
+</div>
+</section>
+<section id="audit" class="layout">
+<div class="stack">
+<div class="panel stack">
+<div class="flex"><h2>简历里的项目描述</h2><span id="sample" class="badge">教学示例</span></div>
+<textarea id="resume" maxlength="12000" rows="5" aria-label="项目简历原句" placeholder="贴入一个项目的简历描述。请删去个人信息。"></textarea>
+<div class="notice warn stack" id="adoptBox" hidden>示例原句已更改，已暂停使用示例证据和岗位。可以保留当前原句，另建自己的项目。<button id="adopt">用当前文字新建项目</button></div>
+<label class="field">目标岗位 JD · 选填<textarea id="jd" maxlength="6000" rows="2" placeholder="粘贴岗位职责和条件。每条一行，删去网址和联系方式。"></textarea></label>
+<div class="flex"><button class="subtle" data-view="project" id="factCount">核对项目证据</button><button id="check" class="primary">逐句检查</button></div>
+</div>
+<div class="panel lime stack">
+<div class="flex"><h2>有依据的改写稿</h2><button id="copy" class="fine">复制正文</button></div>
+<div class="flex"><label class="fine">正文上限　<select id="limit"><option value="">不限</option><option value="60">60 字</option><option value="105">105 字</option><option value="150">150 字</option></select></label><small id="length" aria-live="polite"></small></div>
+<div class="result-text" id="draft"></div><div id="sources" class="fine"></div>
+<details id="omitted" class="fine" hidden><summary id="omittedTitle"></summary><div class="list" id="omittedLines"></div></details>
+</div>
+<div class="panel stack" id="jobPanel" hidden>
+<div class="title"><h2>岗位要求与项目证据</h2><p class="muted">用本人动作中的技术词找线索。资格需单独核对，未提及不代表不会。正文仅重排已有事实。</p></div>
+<div id="jobReview" class="notice warn" hidden></div><div id="jobList"></div>
+<button data-view="project" class="subtle">补充项目证据 →</button>
+</div>
+<small>只组合当前项目可用的事实。等义匹配仅覆盖部分常见写法，保留原始证据用语。仓库线索需另行确认个人分工，测试结果需运行记录。</small>
+</div>
+<div class="panel stack">
+<div class="flex"><h2>逐句核对</h2><div class="metrics" id="counts"></div></div>
+<div class="stack" id="issues" aria-live="polite"></div>
+<div class="card flex"><button id="report">导出体检报告</button><button data-view="drill" class="primary">练习追问 →</button></div>
+</div>
+</section>
+<section id="drill" class="layout" hidden>
+<div class="stack">
+<div class="panel lime stack" id="recent" hidden>
+<div class="flex"><h3 id="recentTitle"></h3><button id="openRecap" class="fine">查看复盘卡</button></div>
+<small id="recentHelp"></small>
+</div>
+<div class="panel dark stack">
+<div class="flex"><span class="label" id="qLabel"></span><button id="skip" class="fine">换个情境</button></div>
+<p id="anchor"></p><h2 id="prompt"></h2>
+<textarea id="qNote" maxlength="100" rows="3" aria-label="独立回答要点" placeholder="先口述，再写下你自己答出的要点，最多 100 字。不要写姓名、联系方式或内部信息。"></textarea>
+<div id="probeBox" class="stack" hidden>
+<span class="label">根据首答追问</span><h2 id="probeQuestion"></h2>
+<textarea id="probeNote" maxlength="100" rows="3" aria-label="追问回答要点" placeholder="写下补答，卡住也可以如实记录。首答已经保留。"></textarea>
+<small>补答单独保存。请按首次回答自评，追问后才补出的内容不计入首次独立表现。</small>
+</div>
+<div id="guide" hidden class="hint"></div>
+<small id="reviewed" hidden>今天查看过本考点的往日复盘，暂按借助提示记录。仍可自己作答。</small>
+<div class="actions"><button id="probe">根据回答追问</button><button id="reveal">看提示</button><button id="finish" class="primary">结束作答，开始自评</button></div>
+<div id="ratings" hidden class="stack line">
+<h3>对照标准，按实际表现记录</h3><p id="criteria"></p>
+<div id="probeReview" class="hint" hidden></div>
+<div class="actions"><button data-result="independent" class="primary">独立答出</button><button data-result="hint">借助提示</button><button data-result="gap">还没说清</button></div>
+</div>
+<small>作答后或看提示时显示旧答案和练习建议。只记录完成自评的题。在本页看过提示或自评标准后，当天重新打开同一题会按用过提示处理。</small>
+</div>
+<div id="previous" class="panel stack"></div>
+</div>
+<div class="stack">
+<div class="panel stack" id="schedule" hidden><div class="title"><h2>我的复练安排</h2><p class="muted">卡住的现在再试，独立答出的隔天换题。导出进度后可跨天继续。</p></div><div id="queue" class="list"></div></div>
+<div class="panel stack"><div class="title"><h2>接下来练什么</h2><p class="muted">按当前版本排序，先练上次卡住和需要提示的题。</p></div><div id="topics"></div></div>
+<div class="panel stack"><div class="flex"><h2>本版复练记录</h2><button id="undo" class="subtle danger">撤销上一题</button></div><div class="list" id="tests"></div>
+<small>同一考点在不同日期、不同情境下连续独立答出，才标记为跨日变式已通过。这里只反映自评记录。</small></div>
+</div>
+</section>
+<div class="support"><a href="https://github.com/dominciyue/resume_skill/issues/5" target="_blank" rel="noopener noreferrer">参加试用 · 反馈一个卡点 ↗</a>
+<small>GitHub 留言公开。请勿附简历、进度文件或回答。链接不会带上你的内容。</small></div>
+<footer class="flex"><span>在浏览器内处理 · 关闭前按需导出。进度文件包含原句、岗位描述、事实与答题摘要。</span><a href="https://github.com/dominciyue/resume_skill" target="_blank" rel="noopener noreferrer">offer-helper　/　1.5 ↗</a></footer>
+</main>
+<dialog id="recap" aria-labelledby="recapTitle"><div class="stack">
+<div class="flex"><h2 id="recapTitle">本题复盘</h2><button data-close>关闭</button></div>
+<div class="recap-list" id="recapBody"></div>
+<small>仅供本人复练，含回答原文和自评。不要公开上传。完整记录请用「导出进度」。</small>
+<div class="actions"><button id="recapFile" class="primary">保存本题文本</button><button id="recapNext">同考点换题 →</button></div>
+</div></dialog>
+<dialog id="settings"><form id="contextForm" class="stack">
+<h2 id="formTitle">编辑目标</h2><label class="field">项目代号<input id="projectName" required maxlength="50" placeholder="例如 选课系统"></label>
+<div class="grid"><label class="field">目标岗位<input id="role" required maxlength="50" placeholder="例如 Java 后端"></label><label class="field">阶段<select id="stage"><option>实习</option><option>校招</option></select></label></div>
+<label class="field">简历版本<input id="version" required maxlength="50" placeholder="例如 A"></label>
+<small>按项目、岗位、阶段和简历版本分别统计。已有答题记录时，修改原句会自动生成新版本号。只保留旧版答题摘要，原文需另行导出。更换项目请点「新建项目」。</small>
+<div class="flex"><button type="button" data-close>取消</button><button class="primary" type="submit">确认</button></div>
+</form></dialog>
+<dialog id="examples"><div class="stack"><h2>用教学材料走一遍</h2><div id="sampleButtons" class="stack"></div><button data-close>取消</button></div></dialog>
+<input id="file" type="file" accept=".json,application/json" hidden><div id="message" role="status" hidden></div>
+<script>
+/* Conservative matching of short Chinese project statements. No remote models or I/O. */
+"use strict";
+const ClaimChecks = (() => {
+  const norm = s => s.normalize("NFKC").trim().replace(/\s+/g,"").replace(/[。;]$/,"");
+  const execution = /(?:单测|测试(?!集)|用例|回归|\bCI\b|构建|压测|验证).{0,24}(?:通过|成功|全绿|达标)|(?:通过了?|跑通).{0,10}(?:测试(?!集)|单测|用例)|经(?:测试|验证)确认|实测无/iu;
+  const absolute = /永远|绝不|绝对|保证零|完全消除|从未|百分之百|零(?:错误|故障|事故|失败|误差|丢失)|无一例外|始终只|任何情况下|全部避免|100\s*[%％](?:可靠|无误|可用|避免|杜绝)/;
+  const exclusive = /独立|独自|主导|全权|唯一作者|带领|全栈独自|从零搭建|独力|一人完成|独创|原创|首创/;
+  const estimate = /预计|估算|预估|预期|有望|规划值|预测值|业务需求|需求规模|目标值|设计容量|理论上|尚未实测|未实测|未部署/;
+  const codeOnly = /(?:^|\s)[a-f\d]{7,64}(?=\s|$)|\.[a-z0-9]{1,9}:\d+|项目仓库|代码仓库|仓库快照|源码|示例代码|测试文件|^README\b|^GitHub\b/i;
+  const observed = /运行记录|执行记录|压测报告|测试报告|实验报告|实测报告|执行报告|CI\s*(?:报告|日志|运行|结果|#\d+)|运行日志|测试日志|流水线记录/i;
+  function guard(f, attested) {
+    const issues=[], s=f.text, material=f.source+" "+f.basis;
+    if (estimate.test(s) || (estimate.test(material) && /[%％]|并发|效率|耗时|吞吐|服务了?|支撑|节省|降低|上线|实测|用户数|百分之/.test(s)))
+      issues.push("需求或估算不能证明实测结果，请单列设计任务");
+    if (/真机|实机/.test(s) && /仿真|模拟器/.test(material) && !/真机记录|实机记录/.test(material))
+      issues.push("仿真数据不能代替真机结果");
+    if (/独创|原创|首创/.test(s) && /复现|照搬|公开模型|开源基座/.test(material))
+      issues.push("复现记录不能证明原创");
+    if(absolute.test(s)) issues.push("全称承诺缺少边界，请改写为有范围的观察");
+    if(execution.test(s) && (!observed.test(material) || !f.basis || /未(?:执行|运行|通过)|尚未|跳过|仅有源码|无记录/.test(material)))
+      issues.push("用例不能证明通过，请补执行记录与适用范围");
+    if(codeOnly.test(f.source) && !attested && !["团队成果","待核实","有冲突"].includes(f.type))
+      issues.push("代码仅是线索，请确认本人动作或提供实际结果来源");
+    if(exclusive.test(s) && (!/个人分工|分工表|本人负责|我负责|由我|本人完成|独自承担|唯一开发|任务分配|团队分工/.test(material) ||
+        /分工不明|无分工|未确认/.test(material))) issues.push("缺个人分工说明");
+    return issues;
+  }
+
+  // Only apply named transformations to an entire action. A fuzzy score would
+  // also allow extra skills, changed speakers, a negation or a different result.
+  function signature(value) {
+    let s=norm(value);
+    if(!s || /不|尚|未|无|计划|准备|拟|仅|协助|参与|团队|小组|队友|讨论|负责过|独立|主导|暂|假如|曾经|可能|待|[，,;。！!?？]|先.+再|之后|%|倍|线上|模拟|评测|测试集/.test(s)) return null;
+    s=s.replace(/^本人(?=负责|开发|实现|编写|使用|担任)/,"")
+       .replace(/^(?:在|于)(.+?)中担任(.+)$/,"担任$1$2")
+       .replace(/^担任(.*?(?:营|课程|比赛))的(.+项目)(组长|成员)$/,"担任$1$2$3")
+       .replace(/^用(?!户)/,"使用").replace(/^(使用.+?)实现(?=.{1,30}$)/,"$1开发")
+       .replace(/^(使用.+?)构建(.{0,16}(?:框架|站点|网站|平台|环境))$/,"$1搭建$2")
+       .replace(/^(使用.+?)做(.+)过滤$/,"$1筛选$2").replace(/^使用语音识别模型/,"使用ASR模型")
+       .replace(/^负责(.+?)(?:的)?开发(?:与|并|和)?维护$/,"开发并维护$1")
+       .replace(/^开发并维护(.+?)的([^的]{1,14})(?:与|和)([^的]{1,14})模块$/,"开发并维护$1$2与$3模块")
+       .replace(/^开发并维护(.+?)和(.+)模块$/,"开发并维护$1与$2模块")
+       .replace(/^合并同时访问同一(?:个)?(.+?)的请求$/,"实现同一$1的并发请求合并")
+       .replace(/^实现同一个(.+?)的并发请求合并$/,"实现同一$1的并发请求合并");
+    const enrich=s.match(/^(?:补充了?数据表的|为表检索补充了?)(字段语义|字段说明|业务样例|业务示例)(?:和|及|与)(字段语义|字段说明|业务样例|业务示例)$/);
+    if(enrich) return "表字段补充/"+enrich.slice(1).map(t=>t.replace("字段说明","字段语义").replace("业务示例","业务样例")).sort().join("/");
+    return s;
+  }
+
+  const digit="零一二三四五六七八九";
+  function chinese(s) {
+    if(s==="半") return 0.5;
+    let total=0,part=0,d=0;
+    for(const ch of s.replaceAll("两","二").replaceAll("〇","零")){
+      if(digit.includes(ch)) d=d*10+digit.indexOf(ch);
+      else if(ch==="万") {total+=(part+d||1)*10000;part=d=0;}
+      else {part+=(d||1)*({"十":10,"百":100,"千":1000})[ch];d=0;}
+    }
+    return total+part+d;
+  }
+  function numeric(s) {
+    return norm(s).replace(/(\d),(?=\d{3}(?:\D|$))/g,"$1")
+      .replace(/百分之([零〇一二两三四五六七八九十百]+)(?:点([零一二三四五六七八九]+))?/g,
+        (_,n,d)=>String(chinese(n))+(d?"."+[...d].map(c=>digit.indexOf(c)).join(""):"")+"%")
+      .replace(/百分之(\d+(?:\.\d+)?)/g,"$1%")
+      .replace(/(\d+(?:\.\d+)?)[kK]([QRT]PS)/gi,(_,n,u)=>Number(n)*1000+u.toUpperCase())
+      .replace(/[零〇一二两三四五六七八九十百千万半]+(?=倍|个?百分点|%|次|条|笔|人|台|并发|毫秒|秒)/g,
+        (v,i,whole)=>i && /\d/.test(whole[i-1]) ? v : String(chinese(v)));
+  }
+  const number = String.raw`\d+(?:\.\d+)?`;
+  const count = String.raw`(?:万|亿)?(?:条|笔|次|个|张|帧|人|请求|项|份|行|[kKMG][Bb]|字节|tokens?)(?:\/(?:秒钟?|分钟?|小时|s|min|h|天))?`;
+  const unit = String.raw`(?:毫秒|微秒|分钟|小时|秒|ms|μs|us|s|%|QPS|qps|TPS|tps|RPS|rps|req\/s|fps|`+count+`)`;
+  const pair = new RegExp("(?<![.\\d-])("+number+")("+unit+")?(?:→|->|到|至|降至|升至|升到|降低到|降到|提升至|提升到|提高到|提升为|提高至|缩短至|变为|增至)("+number+")("+unit+")?(?![a-zA-Z\\d./%]|,\\d)","g");
+  const delta = new RegExp("(降低|减少|下降|缩短|提升|增长|提高|增加|提速|优化|增幅|降幅|涨幅|上升|加速|快|变为|达到|增至|升至|变成|是)(到|至|为)?了?(?:原来|原值|原先|原有|之前|基线|原|优化前)?的?约?("+number+")(%|个?百分点|倍|[xX×])","g");
+  const ratio = /倍|百分点|\d\s*[xX×](?![a-zA-Z\d])|减半/;
+  const trend = /降低|减少|下降|提升|缩短|增长|增至|翻倍|提高|提速|减半|升至|(?:节省|节约|降本|上升|增加|优化|加速|降幅|涨幅|增幅)了?约?\d/;
+  function quantity(n, name=""){
+    const time={ms:1,"毫秒":1,"秒":1000,s:1000,"微秒":.001,us:.001,"μs":.001,"分钟":60000,"小时":3600000};
+    if(time[name]) return ["time",n*time[name]];
+    if(/^(?:qps|tps|rps|req\/s|fps)$/i.test(name)) return [name.toLowerCase().replace(/^req\/s$/,"rps"),+n];
+    const [base,period]=name.split("/");
+    const multiplier=base.startsWith("万")?1e4:base.startsWith("亿")?1e8:1;
+    const divisor=period ? (/^(分|min)/.test(period)?60:/^(小时|h)/.test(period)?3600:period==="天"?86400:1):1;
+    return [base.replace(/^[万亿]/,"")+(period?"/s":""),n*multiplier/divisor];
+  }
+  function pairs(s){
+    return [...numeric(s).matchAll(pair)].map(m=>[quantity(m[1],m[2]),quantity(m[3],m[4])]);
+  }
+  function improving(s){return trend.test(norm(s)) || ratio.test(s) || /降至|降到|翻一倍/.test(s);}
+  function verifyDelta(statement,basis) {
+    const raw=numeric(statement);
+    const s=raw.replace(/(?:下降|减少|缩短|降低)一半|减半/g,"下降50%").replace(/翻(?:一|1)?倍/g,"提升100%")
+      .replace(/(?:节省|节约|降本)(?=了?约?\d)/g,"减少");
+    const claims=[...s.matchAll(delta)], inline=pairs(raw), refs=pairs(basis);
+    // A single observed rate does not assert a relative change.
+    if (!inline.length && !refs.length && claims.length===1 && /^(达到|是)$/.test(claims[0][1]) && claims[0][4]==="%") {
+      const rates=[...numeric(basis).matchAll(/(\d+(?:\.\d+)?)%(以上|以下|左右)?/g)];
+      if(rates.length===1 && (Number(rates[0][1])!==Number(claims[0][3]) ||
+        (rates[0][2]||"")!==(s.match(/%(以上|以下|左右)/)?.[1]||""))) return "百分率或范围与口径不一致";
+      return "";
+    }
+    if(!inline.length && /\d[^\d,;。]{0,15}(?:→|->|降至|升至|降到|提高到|提升至|提升到|缩短至|增至|到|变为)\d/.test(raw))
+      return "不能核对正文中的前后值，请改用明确且可比较的单位";
+    const relative=claims.length || ratio.test(raw) || /(?:提升|降低|缩短|增长|下降|提高|减少|增加|增幅|降幅|上升).{0,5}%/.test(s);
+    if (!relative && !inline.length) return "";
+    if(refs.length!==1 || inline.length>1 || claims.length>1) return "请在口径中写一组同条件前后值，如 120ms → 60ms";
+    const [[u,a],[v,b]]=refs[0];
+    if(u!==v || !Number.isFinite(a+b)) return "前后值的单位缺失或不可比较";
+    if(inline.length && inline[0].some(([unit,value],i)=>unit!==u || Math.abs(value-refs[0][i][1])>1e-8))
+      return "正文中的前后值或单位与口径不符";
+    if(inline.length && ((/降至|降低到|下降到|缩短至|降到/.test(raw) && b>=a) ||
+        (/升到|提升至|提高到|升至|提高至|增至/.test(raw) && b<=a))) return "前后值与变化方向不符";
+    if(!claims.length) {
+      if(!ratio.test(raw) && inline.length) return "";
+      return "未识别的变化表述，请直接写同单位前后值";
+    }
+    const [,verb,suffix,amount,symbol]=claims[0];
+    const times=/倍|[xX×]/.test(symbol), points=/百分点/.test(symbol);
+    const final=!!suffix || /变为|达到|增至|升至|变成|是|加速/.test(verb);
+    if(points && (u!=="%" || final)) return "百分点需要用两个百分率计算差值";
+    if(!a && !points && !(final && symbol==="%")) return "基线为零，无法计算相对变化";
+    const down=/降低|减少|下降|缩短|降幅/.test(verb);
+    if(times && down) return "下降倍数含义不清，请写前后值或降幅百分比";
+    if(final && symbol==="%" && u!=="%") return "目标百分率与前后值单位不符";
+    const result=times ? (final ? b/a : (b-a)/a) : points ? b-a : final ? b : (b-a)*100/a;
+    const signed=down&&!final ? -Number(amount) : Number(amount);
+    const tolerance=.5*10**-(amount.split(".")[1]||"").length;
+    const signWrong=(!final || suffix || /增至|升至/.test(verb)) && (down ? b>=a : b<=a);
+    if(!Number.isFinite(result) || !Number.isFinite(signed) || signWrong || Math.abs(result-signed)>tolerance+1e-9)
+      return times ? "倍数不符。结果为原来的 "+Number((b/a).toFixed(4))+" 倍，增量为原来的 "+Number(((b-a)/a).toFixed(4))+" 倍"
+        : "变化方向或幅度不符，按前后值计算为 "+Number(result.toFixed(3))+(points?" 个百分点":"%")+
+          (u==="%"&&!points&&!final?"，差值为 "+Number((b-a).toFixed(5))+" 个百分点":"");
+    return "";
+  }
+  return {guard,execution,exclusive,absolute,signature,improving,verifyDelta,numeric,codeOnly};
+})();
+if(typeof module!=="undefined" && module.exports) module.exports=ClaimChecks;
+
+</script>
+<script>
+/* Offline JD review. Return original snippets and evidence IDs, never generated claims. */
+"use strict";
+const JobReview = (() => {
+  // Word boundaries prevent Java/JavaScript, React/reactive and JS/JSON collisions.
+  // Aliases are limited to spellings of the same tool. Adjacent tools are not substitutes.
+  const terms = [
+    ["JavaScript","javascript|js"],["TypeScript","typescript|ts"],["Java","java"],["Python","python"],
+    ["Go","golang|go"],["C++","c\\+\\+"],["C#","c#"],["Rust","rust"],["Kotlin","kotlin"],
+    ["Swift","swift"],["HTML","html5?"],["CSS","css3?"],["React","react(?:js)?(?:[1-9]\\d?)?"],
+    ["Vue","vue(?:\\.js|js)?[23]?"],["Node.js","node(?:\\.js|js)?"],["ES6","es6\\+?"],
+    ["Webpack","webpack"],["Vite","vite"],["ECharts","echarts"],["Redux","redux"],["Nuxt","nuxt[23]?"],
+    ["Tailwind CSS","tailwind(?:\\s*css)?"],["Figma","figma"],["AJAX","ajax"],["响应式","响应式"],
+    ["Django","django"],["FastAPI","fastapi"],["Shell","shell"],["SQLite","sqlite"],
+    ["NLP","nlp|自然语言处理"],["重排","重排|rerank(?:ing)?"],["LangGraph","langgraph"],
+    ["Spring Boot","spring[ -]?boot"],["Spring Cloud","spring[ -]?cloud"],["MyBatis","mybatis"],
+    ["Redis","redis"],["MySQL","mysql"],["SQL","sql"],["PostgreSQL","postgres(?:ql)?"],["Docker","docker"],
+    ["Kubernetes","kubernetes|k8s"],["Linux","linux"],["Git","git"],["HTTP","https?"],["API","api"],
+    ["WebSocket","websocket"],["SSE","sse"],["Kafka","kafka"],["RocketMQ","rocketmq"],["RabbitMQ","rabbitmq"],
+    ["MQ","mq|消息队列|rocketmq|rabbitmq|kafka"],["PyTorch","pytorch"],["PaddlePaddle","paddlepaddle"],
+    ["TensorFlow","tensorflow"],["ONNX","onnx"],["OpenCV","opencv"],["OCR","ocr|文字识别"],
+    ["RAG","rag|检索增强生成"],["Agent","agents?|智能体"],["LLM","llms?|大模型"],
+    ["Prompt","prompts?|提示词"],["LangChain","langchain"],["微调","微调|fine[ -]?tuning"],
+    ["小程序","小程序"],["目标检测","目标检测"],["模型评估","模型评估|模型评测"],["数据标注","数据标注"],
+    ["可视化","可视化"],["性能优化","性能优化"],["接口文档","接口文档|api\\s*文档"],
+    ["单元测试","单元测试|单测"],["多线程","多线程"],["并发","并发"],["设计模式","设计模式"],
+    ["数据结构","数据结构"],["缓存","缓存"],["数据库","数据库"],["自动化","自动化"],["检索","检索"],
+  ].map(([name,source])=>[name,new RegExp("(?<![a-z0-9_])(?:"+source+")(?![a-z0-9_])","i")]);
+  const gates=/全日制|在校|毕业|本科|硕士|博士|学历|专业(?:相关|要求|优先)|相关专业|应届|[0-9]{2,4}\s*届|每周|到岗|出勤|(?:实习|连续|不少于|至少).{0,12}(?:天|月|年)|[一二三四五六七八九十\d]+个?月|工作年限/;
+  const plus=/加分|优先|更佳|优选|优待|优先考虑|有过.+更好|nice to have|preferred/i;
+  const neg=/尚未|未使用|没(?:有)?用|不(?:会|熟悉|掌握|涉及|含|使用)|仅了解|计划|未完成|暂未|未接触|待学习|听说过|未做|未参与|无经验|没有.{0,8}经验|希望学习|拟使用|未掌握|未用|未实际|未实现|未开发|只学过|仅学习|没做过|没有做过|未上线/;
+  const unique = xs=>[...new Set(xs)];
+  function names(s) {
+    const source=s.normalize("NFKC").replace(/\b(Node|Vue|React)\.js\b/ig,"$1")
+      .replace(/\bTailwind\s+CSS\b/ig,"TailwindCSS");
+    const hits=terms.filter(([,re])=>re.test(source)).map(([k])=>k);
+    // A named broker counts for generic MQ, but a JD naming Kafka must not
+    // silently match a different implementation through a shared parent term.
+    return hits;
+  }
+  function parse(jd) {
+    const parts=[];
+    let section="";
+    for(const line of jd.split(/\r?\n/)) {
+      const header=line.match(/^[#\s\d.、*一二三四五六七八九十()（）-]*[【\[]?\s*(加分项|优先条件|加分条件|优先项|任职要求|任职资格|任职条件|职位要求|岗位要求|岗位职责|工作职责|资格要求|职位描述|工作内容)\s*(?:[】\]]\s*[:：]?|[:：]|$)/);
+      if(header) section=plus.test(header[1])?"加分":"";
+      const body=header ? line.slice(header[0].length) : line;
+      for(const raw of body.split(/[。；;！？]|\s+(?=\d{1,2}[、.)）])/)) {
+        const clean=raw.replace(/^\s*(?:[-*•]|\d{1,2}[、.)）])\s*/,"").trim();
+        if(!clean)continue;
+        // Keep slash/、 lists and alternatives together. Separate mixed qualification and preference clauses.
+        const chunks=clean.split(/[，,]/).map(x=>x.trim()).filter(Boolean);
+        const groups=[];
+        for(const chunk of chunks) {
+          const type=section || (plus.test(chunk)?"加分":gates.test(chunk)?"资格":"职责与技能");
+          if(type==="资格" && groups.length && groups.at(-1).type===type) groups.at(-1).text+="，"+chunk;
+          else groups.push({type,text:chunk});
+        }
+        for(const group of groups) {
+          const skills=names(group.text).filter(n=>n!=="MQ"||/(?:^|[^a-z])MQ\b|消息队列/i.test(group.text));
+          if(!skills.length && group.type==="职责与技能" && /^(?:岗位|工作|职位|任职|技术)(?:职责|要求|描述)[:：]?$/.test(group.text))continue;
+          parts.push({...group,skills});
+        }
+      }
+    }
+    return parts;
+  }
+  function analyze(jd,resume,ready,draft) {
+    const items=parse(jd);
+    const facts=ready.filter(f=>f.type==="本人动作" && !neg.test(f.text)).map(f=>({...f,terms:names(f.text)}));
+    const ranks=new Map(), requested=new Set();
+    const requirements=items.map((req,i)=>{
+      const {type,skills}=req;
+      const evidence=[];
+      for(const skill of skills) {
+        requested.add(skill);
+        if(type==="资格")continue;
+        const matches=facts.filter(f=>f.terms.includes(skill));
+        if(!matches.length)continue;
+        evidence.push({skill,ids:matches.map(m=>m.id)});
+        for(const f of matches) {
+          const weight=type==="加分"?1:3;
+          const rank=ranks.get(f.id)||{weight:0,hits:0,first:i};
+          rank.weight=Math.max(rank.weight,weight);rank.hits+=weight;
+          ranks.set(f.id,rank);
+        }
+      }
+      const alternative=/任选|至少一|其中一|任一|或(?:者)?|[二三]选一/.test(req.text);
+      const status=type==="资格"?"请核对资格":!skills.length?"需人工核对":!evidence.length?"尚无个人动作对应":
+        evidence.length===skills.length?"有相关材料":alternative?"有备选项线索":"部分有线索";
+      const missing=skills.filter(k=>!evidence.some(e=>e.skill===k));
+      return {...req,status,evidence,alternative,missing};
+    });
+    const rank=id=>ranks.get(id)||{weight:0,hits:0,first:Infinity};
+    const ordered=[...draft].sort((a,b)=>rank(b.id).weight-rank(a.id).weight ||
+      rank(b.id).hits-rank(a.id).hits || rank(a.id).first-rank(b.id).first);
+    const used=new Set(names(draft.map(d=>d.text).join("\n")));
+    const review=unique(names(resume).filter(t=>requested.has(t)&&!used.has(t)));
+    // Keep unverified resume excerpts out of evidence, ranking and the copyable draft.
+    // Include the complete sentence so an adjacent qualifier stays visible.
+    const excerpts=[];
+    if(review.length) resume.split(/\r?\n/).forEach((line,i)=>{
+      for(const raw of line.match(/[^。！？]+[。！？]?/g)||[]) {
+        const sentence=raw.trim();
+        const skills=names(sentence).filter(t=>review.includes(t));
+        if(skills.length) excerpts.push({line:i+1,text:sentence,skills});
+      }
+    });
+    return {requirements,review,excerpts,order:ordered.map(d=>d.id)};
+  }
+  return {analyze};
+})();
+if(typeof module!=="undefined" && module.exports) module.exports=JobReview;
+
+</script>
+<script>
+/* Shared by the Skill CLI and the self-contained offline practice page. No I/O here. */
+"use strict";
+const Coach = (() => {
+  const factTypes = ["本人动作", "模拟测试", "线上实测", "仅讨论", "团队成果", "待核实", "有冲突"];
+  const sensitive = /[\w.+-]+@[\w.-]+\.\w+|(?:^|\D)1[3-9]\d{9}(?!\d)|https?:\/\/|(?:[a-z]:\\|\/Users\/|\/home\/)|(?:token|password|secret)\s*[:=]|gh[pousr]_\w{15}/i;
+  const digits = /\d+(?:[,.]\d+)*\s*(?:%|％|倍|万|亿|毫秒|ms|秒|分钟|小时|天|并发|人|用户|条|次|个|台|篇|qps|rps|tps|req\/s|fps|mb|gb|kb|s\b)|(?:QPS|TPS|吞吐量|命中率|准确率|召回率|F1|AUC|P(?:50|90|95|99))\s*[为至:=约达]*\s*\d+(?:\.\d+)?|(?:百万|千万|上万|数万|数十万|翻倍)/ig;
+  const tests = /课程模拟|实验环境|压测|模拟|仿真|本地跑|JMeter|离线评测|测试集/i;
+  const live = /生产环境|线上(?!课程)|实际用户|真实用户|同时在线|日活|月活|投产|正式上线|万人使用|DAU\b|MAU\b/i;
+  const norm = s => s.normalize("NFKC").trim().replace(/\s+/g, " ").replace(/[。;]+$/, "");
+  const measurements = s => (claims.numeric(s).match(digits) || []).map(norm);
+  const unique = xs => [...new Set(xs)];
+  const metricNames = s => unique((norm(s).toLowerCase().match(/p(?:50|90|95|99)\b|qps|tps|rps|lcp|吞吐量|准确率|召回率|命中率|响应时间|首屏耗时|采集速率|采集速度/g) || []));
+  const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  function requireThat(ok, message) {
+    if (!ok) throw new Error(message);
+  }
+  function text(value, len, blank = false) {
+    requireThat(typeof value === "string" && value.length <= len && (blank || value.trim()), "请检查文本是否为空或过长。");
+    return value.trim();
+  }
+  function context(value) {
+    const data = {};
+    for (const key of ["project", "role", "stage", "version"]) {
+      data[key] = text(value?.[key], 50);
+      requireThat(!sensitive.test(data[key]) && !/[\r\n]/.test(data[key]), "请用不含身份或联系方式的项目和版本代号。");
+    }
+    requireThat(["实习", "校招"].includes(data.stage), "请选择实习或校招。");
+    return data;
+  }
+  const same = (a, b) => ["project", "role", "stage", "version"].every(key => a[key] === b[key]);
+
+  const claims = typeof module !== "undefined" && module.exports ? require("./claims.js") : ClaimChecks;
+  const jobs = typeof module !== "undefined" && module.exports ? require("./job.js") : JobReview;
+  const {verifyDelta} = claims;
+
+  // A source is an explicit, scoped statement. A SHA alone is never an assertion.
+  function prepareFact(item, index, ctx) {
+    requireThat(factTypes.includes(item?.type), "请选择材料类型。");
+    const data = {
+      id: "E" + (index + 1), type: item.type, text: text(item.text, 420, true),
+      source: text(item.source || "", 220, true), basis: text(item.basis || "", 240, true),
+      project: text(item.project ?? ctx.project, 50),
+    };
+    const s = data.text;
+    if (item.attested && item.attested===s) data.attested=s;
+    const blocked = claims.guard(data,Boolean(data.attested));
+    if (!s) blocked.push("缺事实内容");
+    if (data.project !== ctx.project) blocked.push("来自其他项目");
+    if (/^团队|^小组|由队友|^全组/.test(s) && data.type !== "团队成果") blocked.push("需要注明本人动作");
+    if (!data.source) blocked.push("缺来源");
+    if (["待核实", "有冲突", "团队成果"].includes(data.type)) blocked.push(data.type);
+    if (/待核实|暂缺|未经确认|不确定|___|尚未|计划中|或许|可能做到|明显|极大地|大幅|海量|精通/.test(s)) blocked.push("尚待核实");
+    if (sensitive.test([s,data.source,data.basis,data.project].join(" "))) blocked.push("请先脱敏");
+    if (data.type === "仅讨论" && (!/讨论|评审|调研|提议/.test(s) || /实现了|并实现|落地|部署|上线|已完成|提升|修复/.test(s))) blocked.push("讨论不能算实现");
+    if (data.type === "模拟测试" && (!tests.test(s) || live.test(s))) blocked.push("标明模拟或压测范围");
+    if (data.type === "线上实测" && (!live.test(s) || tests.test(s) || tests.test(data.basis))) blocked.push("核对实际运行环境");
+    if ((live.test(s) || /上线|投入使用|生产级/.test(s)) && data.type !== "线上实测") blocked.push("缺线上实测依据");
+    if (data.type === "线上实测" && !data.basis) blocked.push("缺线上观测范围");
+    const splits = value=>unique(value.match(/训练集|验证集|测试集|榜单/g)||[]);
+    const scope=splits(data.basis);
+    if(scope.length && splits(s).some(name=>!scope.includes(name))) blocked.push("数据集或榜单口径与材料不一致");
+    const quantified=s.replace(/[一二两三四五六七八九\d]人(?:课程项目|团队|小组|课设)/g,"小组");
+    if (measurements(quantified).length && !data.basis) blocked.push("缺数字口径");
+    if (claims.improving(s) && (!data.basis || /无基线|无对照|缺基线|待核实|找不到/.test(data.basis) ||
+        !/基线|对照|从.+(?:到|至)|前.+后|→|->|\d.+(?:到|至)/.test(data.basis))) blocked.push("缺同条件基线");
+    else if (data.basis) {
+      const issue = verifyDelta(s, data.basis);
+      if (issue) blocked.push(issue);
+    }
+    return {...data, blocked, ready: blocked.length === 0};
+  }
+
+  const rules = {
+    conflict: ["高", "存在相互矛盾的记录，先核对版本与来源。", "ownership"],
+    role: ["高", "核对个人分工，仓库归属或团队成果无法证明独立主导。", "ownership"],
+    award: ["高", "请核对获奖记录、赛道和个人角色。参赛、结业及获奖需分别确认。", "ownership"],
+    live: ["高", "核对线上依据，课程模拟和实际用户要分开写。", "metric"],
+    action: ["高", "动作没有对应证据。讨论、实现、定位、修复要分别核对。", "ownership"],
+    run: ["高", "存在用例不能证明执行通过，请核对实际版本和运行报告。", "test"],
+    absolute: ["高", "缺少边界或使用了绝对承诺。改为可复查的条件和观察。", "architecture"],
+    number: ["高", "数字或单位没有同一事实支持。检查环境、样本、时间窗。", "metric"],
+    baseline: ["高", "变化幅度缺少同条件前后记录，先删掉效果结论。", "metric"],
+    vague: ["中", "换成能举出代码或实验依据的具体做法。", "architecture"],
+    source: ["中", "未找到可直接对应的事实。请核实主语、动作及来源。", "ownership"],
+  };
+  function clauses(resume) {
+    return resume.split(/\r?\n/).flatMap((line, i) =>
+      line.replace(/^\s*(?:[-*•]|\d+[.)、])\s*/, "")
+        .split(/[。；;，]|,(?!\d)|(?=并(?:且)?(?:独立|主导|上线|修复|实现|完成|提升|降低|部署|搭建|设计))/)
+        .map(s => s.trim()).filter(Boolean).map(s => ({line:i+1, text:s})));
+  }
+  function audit(input) {
+    const ctx = context(input.context);
+    const resume = text(input.resume, 12000);
+    const jd=text(input.jd??"",6000,true);
+    requireThat(!sensitive.test(jd),"请先删去 JD 中的联系方式、网址和敏感字段。");
+    const raw = input.facts ?? [];
+    requireThat(Array.isArray(raw) && raw.length <= 100, "每次最多核对 100 条材料。");
+    const facts = raw.map((f, i) => prepareFact(f, i, ctx));
+    const local = facts.filter(f => f.project === ctx.project);
+    const disputed = local.some(f => f.type === "有冲突");
+    const ready = local.filter(f => f.ready);
+    const signatures = ready.map(f=>claims.signature(f.text));
+    const lines = resume.split(/\r?\n/).map(norm);
+    const rows = clauses(resume).map(row => {
+      const s = row.text;
+      const exact = ready.filter(f => norm(f.text) === norm(s) ||
+        norm(f.text) === lines[row.line-1]);
+      const sig=claims.signature(s);
+      const direct=exact.length || !sig ? exact : ready.filter((f,i)=>signatures[i]===sig);
+      const ids = new Set();
+      // Match whole claims, never isolated keywords, code lines or coinciding numbers.
+      if (disputed) ids.add("conflict");
+      if (!direct.length) {
+        if (claims.exclusive.test(s) || /全栈|负责人/.test(s)) ids.add("role");
+        if (/获奖|荣获|获.{0,12}奖|[一二三特]等奖|冠军|亚军|季军|名列前/.test(s) && !/未获|无奖|没有获/.test(s)) ids.add("award");
+        if (claims.execution.test(s)) ids.add("run");
+        if (claims.absolute.test(s)) ids.add("absolute");
+        if (live.test(s) || /上线|投入使用|生产级/.test(s)) ids.add("live");
+        if (/落地|修复|解决|消除|实现|设计|完成|部署|重构|开发|搭建|构建|自行|训练了|训练.{0,12}模型|负责|编写|维护/.test(s) && !ids.has("role")) ids.add("action");
+        if (measurements(s).length) ids.add("number");
+        if (claims.improving(s)) ids.add("baseline");
+        if (!ids.size) ids.add("source");
+      }
+      if (/精通|熟练掌握|大幅|显著|海量|业内领先|非常高|很多|明显/.test(s)) ids.add("vague");
+      const issues = [...ids].map(code => ({code, risk:rules[code][0], reason:rules[code][1], topic:rules[code][2]}));
+      if (!disputed && ids.has("baseline")) {
+        const names = metricNames(s);
+        const comparable = local.filter(f=>["模拟测试","线上实测"].includes(f.type) &&
+          f.basis && f.source && names.length===1 && metricNames(f.text).includes(names[0]));
+        if (comparable.length===1) {
+          const f=comparable[0], issue=verifyDelta(s, f.basis);
+          if (issue) issues.find(i=>i.code==="baseline").reason=f.id+" 供核对。"+issue+"。请确认指标、环境与个人分工。";
+        }
+      }
+      const risk = issues.some(r => r.risk === "高") ? "高" : issues.length ? "中" : "低";
+      const tech=topicsFor(s)[0] || topicsFor(lines[row.line-1])[0];
+      const topic=ids.has("role") || disputed ? "ownership" : ids.has("run") ? "test"
+        : ["number","baseline","live"].some(k=>ids.has(k)) ? "metric" : tech || issues[0]?.topic || "architecture";
+      const match=disputed || !direct.length ? null : exact.length ? "exact" : "equivalent";
+      return {...row, risk, match, evidence:disputed ? [] : direct.map(f => f.id), issues, topic};
+    });
+    requireThat(rows.length, "请先贴出要检查的简历原句。");
+    // Assemble exclusively from confirmed inputs. Keep trace IDs out of the copyable text.
+    let draft = disputed ? [] : ready.filter((f, i) =>
+      ready.findIndex(x => norm(x.text) === norm(f.text)) === i).map(f => ({id:f.id, text:f.text, source:f.source}));
+    let job=jd ? jobs.analyze(jd,resume,disputed?[]:ready,draft) : null;
+    if(job) draft=job.order.map(id=>draft.find(d=>d.id===id));
+    const limit=input.maxChars;
+    const omitted=[];
+    if(limit!==undefined){
+      requireThat(Number.isInteger(limit)&&limit>=1&&limit<=12000,"正文上限应为 1 到 12000 的整数。");
+      let used=0;
+      draft=draft.filter(item=>{
+        const cost=Array.from(item.text).length+(used?1:0);
+        if(used+cost>limit){omitted.push(item);return false;}
+        used+=cost;
+        return true;
+      });
+      // A matched evidence ID can still be absent from the final text.
+      if(job&&omitted.length) job=jobs.analyze(jd,resume,ready,draft);
+    }
+    const length=Array.from(draft.map(item=>item.text).join("\n")).length;
+    const priority = rows.slice().sort((a,b) => "高中低".indexOf(a.risk) - "高中低".indexOf(b.risk));
+    const topics = unique([...priority.filter(r=>r.issues.length).map(r=>r.topic),
+      ...priority.flatMap(r => r.issues.map(i=>i.topic)),
+      ...ready.flatMap(f => topicsFor(f.text)), ...rows.flatMap(r => topicsFor(r.text)), "architecture"]);
+    return {context:ctx, facts, rows, draft, length, omitted, topics, ...(job?{job}:{}), counts:Object.fromEntries(
+      [..."高中低"].map(risk => [risk, rows.filter(r => r.risk === risk).length]))};
+  }
+  function topicsFor(s) {
+    const found=Object.keys(bank).filter(k => bank[k].match?.test(s));
+    for(const name of ["idempotency","cacheLoad","rendering","media","test","component","cache"])
+      if (found.includes(name)) return unique([name,...found]);
+    if (/乐观锁|超卖|并发更新|事务冲突/.test(s)) return unique(["concurrency", ...found]);
+    if (/向量检索|RAG\b/i.test(s)) return unique(["retrieval", ...found]);
+    return found;
+  }
+
+  // Each item covers one comparable competency. Variants are prompts, never project claims.
+  const bank = {
+    ownership: {
+      name:"个人分工", level:1,
+      questions:["这段经历里，哪项交付可以具体归到你本人？","如果撤掉你负责的部分，项目会有什么可观察的变化？","选一次协作交接，你具体交付了什么？"],
+      check:"区分团队背景与个人动作，指向一处改动和可观察结果。", exercise:"用 10 分钟对照一笔提交，画出自己和队友的分界。"
+    },
+    architecture: {
+      name:"架构与取舍", level:2,
+      questions:["沿一条真实请求或数据流从入口讲到输出，哪一步最值得保留？","如果删掉项目里一个主要依赖，哪段逻辑必须重写？","把项目移到资源更少的设备上，你会首先验证哪项设计取舍？"],
+      check:"说清输入输出、组件边界、原始约束和备选方案。",exercise:"用 15 分钟画出一条最短调用路径，标明一个可替代组件。"
+    },
+    entry: {
+      name:"接口契约", level:3, match:/接口|路由|HTTP|API\b|Controller/i,
+      questions:["同一请求被连续提交两次，第二次调用会返回什么？","如果客户端在提交后超时，你怎样判断后端到底有没有完成？","旧客户端缺少新增字段时，这个入口会怎样处理？"],
+      check:"沿入口、校验、状态变化和返回值逐步说明，区分现状与改进设想。",exercise:"用 20 分钟对照一个真实接口补写失败路径示例。"
+    },
+    database: {
+      name:"数据库查询", level:3, match:/MySQL|PostgreSQL|索引|数据库|SQL\b/i,
+      questions:["选出项目里最常用的一次查询，数据量增加后如何定位耗时？","某条查询在两组数据上耗时悬殊，你准备如何解释？","给查询增加一个过滤条件后变慢，你先拿什么记录判断原因？"],
+      check:"从真实查询出发，能解释执行路径、数据分布和验证办法。",exercise:"用 20 分钟保留两组查询计划，指出差异来自哪里。"
+    },
+    concurrency: {
+      name:"并发与事务", level:4, match:/锁|并发|超卖|事务|version|版本号|受影响行数|原子|扣减|synchronized/i,
+      questions:["如果两个请求同时争用最后一份资源，未成功的一方如何知道结果？","假设两次更新都读到了同一个旧值，最终写入结果由什么决定？","原请求超时后重发，怎样判断一次操作有没有生效两次？"],
+      check:"给出具体时序、成功与失败信号和失败后的处理边界。",exercise:"用 20 分钟画两条并发时序，分别口述成功和失败路径。"
+    },
+    cache: {
+      name:"缓存一致性", level:4, match:/Redis|缓存|Cache-Aside/i,
+      questions:["状态刚更新，另一个用户仍读到旧值。你沿什么顺序排查？","若一次更新只完成了一半，旧值会留多久？","同一个数据被两条入口修改，怎样找出漏掉的更新路径？"],
+      check:"讲清读写顺序、旧值出现的窗口、可观察信号以及恢复条件。",exercise:"用 20 分钟画出两个入口和缓存失效的时序。"
+    },
+    frontend: {
+      name:"前端异步与状态", level:4, match:/Vue|React|前端|异步|组件|渲染|首屏/i,
+      questions:["用户连续切换筛选项，旧请求最后返回，页面应该显示哪次结果？","用户离开页面再返回时，怎样确认页面上的数据仍属于当前用户操作？","网络恢复后两个请求先后完成，如何证明界面没有被过时结果覆盖？"],
+      check:"解释状态归属、请求生命周期、竞态和可重复的验证步骤。",exercise:"用 15 分钟模拟反序响应，记录状态变更的时间线。"
+    },
+    model: {
+      name:"模型评估", level:4, match:/数据集|训练(?!营)|AUC|准确率|模型|验证集|分类器|F1\b/i,
+      questions:["换一批数据后指标下降，你会怎样检查原评估是否过于乐观？","同一用户的样本跨越训练集和验证集，会怎样影响你的结论？","如果上线数据来自更晚的时间段，你如何重新评估现有模型？"],
+      check:"区分训练和评估数据，交代划分、基线、指标选择和偏差。",exercise:"用 25 分钟记录一次按实体或时间重新划分的对照实验设计。"
+    },
+    retrieval: {
+      name:"检索与生成", level:4, match:/RAG\b|检索|向量库|召回率|重排|大模型/i,
+      questions:["答案引错了文档，你怎么区分问题出在检索还是生成？","知识库刚更新，回答还引用旧条目，你会怎样定位？","两个相近问题返回完全不同的出处，你如何复现并判断好坏？"],
+      check:"明确期望来源、检索结果、生成依据和错误分类。",exercise:"用 20 分钟整理三个带预期出处的查询，分别记录命中和回答。"
+    },
+    test: {
+      name:"测试与回归", level:3, match:/测试(?!集)|断言|回归(?:用例|测试)|单测|用例|覆盖率|vitest|pytest|junit/i,
+      questions:["挑一个测试，如果把对应实现改错，它怎样暴露问题？","项目里哪个边界条件最容易被现有测试漏掉？","当同一条测试偶尔失败，你怎样缩小复现范围？"],
+      check:"说明准备数据、触发步骤、可观察结果和明确的失败条件。",exercise:"用 15 分钟为一个边界补上能先失败再通过的用例。"
+    },
+    debug: {
+      name:"定位与修复", level:3, match:/排查|定位|修复|故障|日志|异常/i,
+      questions:["你用哪条观察把怀疑变成了可复现的问题？","换一个相同症状的错误，你怎么排除另一种原因？","改动前后，什么实验可以证明根因真的被消除了？"],
+      check:"分清观察、假设、定位、修复、回归中哪些已经亲自做过。",exercise:"用 15 分钟写下最小复现和一条排除其他原因的证据。"
+    },
+    metric: {
+      name:"指标口径", level:5, match:/P99|压测|QPS|吞吐|延迟|并发|%|毫秒|LCP|耗时/i,
+      questions:["要复现这个数字，最先需要核实哪项测量条件？","如果另一组同学跑出了不同结果，哪些条件应先对齐？","如果只能保留一张原始记录，你如何让人看懂这个指标的边界？"],
+      check:"说明环境、样本或时间窗、单位和对照，明确测试与真实使用的区别。",exercise:"用 20 分钟找回原始报告，记录配置、指标定义和可复现步骤。"
+    },
+    idempotency: {
+      name:"幂等与重放",level:4,match:/幂等|重复扣|重复支付|重复下单|重复交易|重复消费|并发交易/,
+      questions:["同一笔操作的两个副本同时首次到达，最终会生效几次？","执行成功但回执丢失，重发后应该看到什么结果？","前一次操作只执行了一半，再次到达时会发生什么？"],
+      check:"区分顺序重放和并发首次到达，指出约束生效位置及失败路径。",exercise:"用 15 分钟画两条相同请求的执行时序，核实一次失败的写入。"
+    },
+    cacheLoad: {
+      name:"并发加载",level:4,match:/同(?:一|一个)?\s*(?:key|缓存键)|请求合并|合并.{0,15}请求|缓存击穿|single.?flight|加载协调|共享.{0,8}future/i,
+      questions:["同一资源的多个请求同时到达，会触发多少次实际加载？","请求落在不同实例时，原来的结论还成立吗？","执行加载的节点突然退出，其余请求会怎样结束？"],
+      check:"区分进程内和跨实例的协调范围，说明失败时等待者的行为。",exercise:"用 20 分钟对比单进程与多实例的加载次数及失败记录。"
+    },
+    component: {
+      name:"组件生命周期",level:4,match:/弹窗|对话框|组件库|组件|弹层|dialog|modal/i,
+      questions:["用户在组件显示前就取消操作，最终会看到什么？","组件被反复挂载后，一次操作可能触发几次响应？","视图切换后旧操作才完成，会影响当前组件吗？"],
+      check:"按真实触发顺序解释状态归属、清理时机和可观察结果。",exercise:"用 15 分钟重现一次快速切换，保留最终可见状态的断言。"
+    },
+    media: {
+      name:"音视频处理",level:3,match:/视频|相机|拍照|录制|音频|帧率|播放器|音视频|编解码/,
+      questions:["从输入到最终输出，数据在项目中经过哪些处理环节？","切换到后台再回来，正在处理的数据会怎样？","同一份输入在另一台设备上表现不同，先怎样缩小排查范围？"],
+      check:"说清实际处理顺序、本人负责的模块和一条可观察的失败路径。",exercise:"用 15 分钟画出输入、处理、输出的链路，标注本人改动。"
+    },
+    rendering: {
+      name:"服务端渲染",level:4,match:/服务端渲染|服务器端渲染|nuxt|SSR\b|next\.js/i,
+      questions:["首次打开详情页时，最早返回的页面包含哪些数据？","从列表跳到详情页，数据加载过程与直接刷新有什么差别？","初始页面和交互后的内容不一致，你从哪里开始查？"],
+      check:"分清服务端和浏览器执行时机、请求次数、首屏内容与交互状态。",exercise:"用 15 分钟比较一次刷新和站内跳转的请求记录。"
+    }
+  };
+
+  // A probe tests one claim in the latest answer. It never marks that answer correct.
+  const probes = {
+    loadTime: [/(?:并发|负载|流量|请求量).{0,24}(?:耗时|延迟|响应时间)|(?:耗时|延迟|响应时间).{0,24}(?:并发|负载|流量|请求量)/, "怎样验证负载变化后同一操作的耗时是否符合刚才的判断？"],
+    compatibility: [/(?:所有|各类|手机|不同|多种|缩小|换).{0,8}浏览器|机型|手机端|多端|不同尺寸|兼容性|响应式布局|所有设备/, "假设换一种设备，怎样验证刚才描述的页面行为？"],
+    comparison: [/(?:工作点|同一阈值).{0,45}(?:同时|两项|两组|一起)|(?:误报|漏报|漏检|误检|精确率|召回率).{0,32}(?:同时|一起|也|又).{0,14}(?:误报|漏报|漏检|误检|精确率|召回率)/, "怎样判断这两项结果能否在同一条件下成立？"],
+    restart: [/重启|重开|断点续|断点恢复|保留进度|丢进度|恢复执行|续跑/, "如果进程中断后重新启动，怎样确定任务会从哪里继续？"],
+    pipeline: [/(?:检测|识别|召回|检索|局部|上游).{0,40}(?:等于|代表|说明|证明|所以|最终|下游|一定|肯定|就能)/, "你用什么最终任务的结果来检验上游这一步的改善？"],
+    aggregate: [/(?:一次|一条|一组|一笔|一个|单次|个别).{0,40}(?:整体|总体|平均|成本|成功率|全部|百分之百|稳定)|(?:成功率|准确率|稳定性).{0,15}(?:提高|提升|改善)/, "要判断整体表现是否变化，你会拿哪两组结果做对照？"],
+    cost: [/成本|费用|开销|计费|省钱/, "按同一批任务计算，实际消耗能从哪项记录核对？"],
+    stream: [/首(?:段|块|个字)|第一(?:次显示|段|块)|断流|流式|流结束|逐字显示/, "如果只收到前半段内容，你依据什么判断这次响应已经完整结束？"],
+    contract: [/接口文档|接口约定|字段.{0,8}(?:一致|匹配)|返回格式|契约|响应体/, "怎样用一次实际请求的返回内容检验你的判断？"],
+    sideEffect: [/(?:CAS|状态机|事务|原子操作|锁).{0,52}(?:调用|发出|外部|支付|发送|扣款)|重复投递|重复消费/i, "假设外部请求已发出但本地进程随即退出，重做时会发生什么？"],
+    sample: [/挑出|挑选|选出.{0,8}样|个例|几个例|用户都|所有用户|样例|样本.{0,8}(?:代表|外推)/, "这些例子是怎样选出来代表目标人群的？"],
+    capacity: [/计划|预计|预估|规划|需求|估算|设计容量/, "你说的这个目标，实际运行时有哪条记录可以对照？"],
+    simulation: [/仿真|模拟器|真机|实机/, "要判断实际设备上的表现，能查到哪一次设备端的任务结果？"],
+    dataset: [/训练集|测试集|验证集|榜单|竞赛成绩|另一个实验/, "这个结果对应的那批样本来自哪一次评估？"],
+    execution: [/(?:测试|用例|单测|断言).{0,22}(?:通过|跑过|肯定|证明|全绿)|全(?:部)?跑通/, "怎样核实当前版本的测试是否通过？"],
+    delivery: [/(?:页面|按钮|前端|界面|演示|能点).{0,46}(?:上线|后台|后端|打通|链路|成功)|已经上线/, "从一次实际操作中，哪条记录能说明请求最终到达了哪一步？"],
+    across: [/跨(?:机器|实例|进程|节点)|多(?:个)?(?:进程|节点|实例)|两台|另一(?:台|个实例)|每个进程/, "假设两个实例同时首次收到请求，实际工作会执行几次？"],
+    replay: [/查重|消息(?:编号|号|标识)|重复扣|幂等|重放/, "假设同一笔业务的两次请求交错进行，最终状态由哪一步决定？"],
+    ownership: [/我(?:自己|本人|独立|主导|训练)|独自|都是我|我一个人|我写的|负责全部/, "你能用哪一项具体交付说明这部分工作属于你？"],
+    rendering: [/SSR|服务端渲染|服务器生成|Markdown/i, "浏览器收到这份页面内容后，接下来会怎样处理它？"],
+    efficiency: [/提速|效率|节省|降本|耗时|降低|提升|快了|翻倍|倍|百分点|[%％]/, "这个变化是用哪两次可比的观察算出来的？"],
+    recovery: [/忘了|不清楚|(?:^|我|暂时|还)不会(?:答|做|解释|[。，！]|$)|不知道|没做过/, "回到你亲自操作的部分，最后能确认的一个现象是什么？"],
+    evidence: [/.*/, "刚才的判断能用项目中的哪一项记录检验？"]
+  };
+  const reviewSteps={
+    loadTime:"固定数据和操作，比较两档负载下同一口径的耗时，标明有没有实测。",
+    compatibility:"把观察过的设备与浏览器列出来，另选一种环境重复同一操作。",
+    comparison:"分别列出每项结果对应的数据、阈值和固定条件，再检查能否合并解读。",
+    restart:"画出中断时点，对照重启前后的任务状态，区分设计与实际记录。",
+    aggregate:"标出比较前后的样本范围、分母和失败案例，说明个例能证明什么。",
+    cost:"对齐工作量和计费单位，把重试等额外消耗算入同一口径。",
+    stream:"对照完整返回与中途断开两次记录，标出最后一个可确认的状态。",
+    contract:"选一个字段，把约定、真实返回与页面显示放在同一行比较。",
+    sideEffect:"画一条异常中断再重试的时序，分开数内部更新与外部调用。",
+    pipeline:"用同一组样本分别查看中间结果和最终任务结果。",
+    sample:"写下样本如何入选，再找一组未挑选的数据复核。",
+    delivery:"从界面操作沿同一次请求查到最后可确认的处理位置。",
+    capacity:"将预期容量和实测负载分列，只有实际记录能支持实绩。",
+    simulation:"分列模拟环境与设备记录，保留各自的任务和次数。",
+    dataset:"指明数据划分、评估版本和分母，避免跨实验替换。",
+    execution:"用同一版本的执行记录核对测试结果。",
+    across:"画出两个进程分别收到请求时，各自能看到的状态。",
+    replay:"把两次请求交错排列，指出最终状态在哪一步决定。",
+    ownership:"找一处本人交付，与同伴的工作分开说明。",
+    rendering:"对照初始响应和浏览器处理后的页面。",
+    efficiency:"取两次可比记录，核对测量条件、单位和方向。",
+    recovery:"从一个亲自观察过的现象开始，标出记不清的部分。",
+    evidence:"找一份能复核判断的记录，区分观察和推测。"
+  };
+  function reviewProbe(id) {
+    requireThat(own(probes,id),"请检查追问题目。");
+    return reviewSteps[id];
+  }
+  function followUp(answer) {
+    const note=text(answer,420);
+    requireThat(!sensitive.test(note),"请删去回答中的联系方式和敏感字段。");
+    const id=Object.keys(probes).find(k=>probes[k][0].test(note));
+    return {id,question:probes[id][1]};
+  }
+
+  function normalizeRecord(item) {
+    const ctx = context(item.context);
+    requireThat(own(bank, item.topic), "考点无法识别。");
+    const spec = bank[item.topic];
+    requireThat(Number.isInteger(item.variant) && item.variant >= 0 &&
+                item.variant < spec.questions.length && item.level === spec.level, "题目版本或层级不匹配。");
+    const day = text(item.day, 10);
+    requireThat(/^\d{4}-\d\d-\d\d$/.test(day) && !isNaN(Date.parse(day)) &&
+                new Date(day).toISOString().slice(0,10) === day, "记录日期无效。");
+    requireThat(["independent","hint","gap"].includes(item.result), "只有完成作答后才能记录。");
+    requireThat(typeof item.hinted === "boolean", "需要标记是否看过提示。");
+    const note = text(item.note ?? "", 100, true);
+    requireThat(!sensitive.test(note), "请删去摘要里的联系方式、密钥或路径。");
+    const result = item.hinted && item.result === "independent" ? "hint" : item.result;
+    const record={context:ctx, day, topic:item.topic, level:spec.level, variant:item.variant,
+                  result, hinted:item.hinted || result === "hint", note};
+    if(item.probe!==undefined) {
+      const id=item.probe?.id;
+      requireThat(note && typeof id==="string" && own(probes,id),"请检查追问题目和首答。");
+      const reply=text(item.probe.note,100);
+      requireThat(!sensitive.test(reply),"请删去追问摘要中的联系方式和敏感字段。");
+      record.probe={id,question:probes[id][1],note:reply};
+    }
+    return record;
+  }
+  function history(items) {
+    requireThat(Array.isArray(items) && items.length <= 2000, "复练文件无效或超过 2000 题。");
+    return items.map(normalizeRecord).sort((a,b) => a.day.localeCompare(b.day));
+  }
+  function progress(ctx, items, topic) {
+    ctx = context(ctx);
+    requireThat(own(bank, topic), "请选择考点。");
+    const spec = bank[topic];
+    const scoped = history(items).filter(r => same(r.context,ctx) && r.topic === topic);
+    const last = scoped[scoped.length - 1];
+    let streak = [];
+    for (const r of scoped) {
+      if (r.result === "independent") streak.push(r);
+      else streak = [];
+    }
+    const repeated = streak.some(r => r.day !== last.day && r.variant !== last.variant);
+    const status = !last ? "未练" : last.result === "gap" ? "仍卡住" : last.result === "hint"
+      ? "需要提示" : repeated ? "跨日变式已通过" : "本轮独立答出";
+    const used = new Set(scoped.slice(-2).map(r => r.variant));
+    const variant = spec.questions.findIndex((_, i) => !used.has(i));
+    return {topic, name:spec.name, level:spec.level, status, count:scoped.length,
+            previous:scoped[scoped.length - 2], last, variant,
+            next:spec.questions[variant], exercise:spec.exercise};
+  }
+  function plan(input) {
+    requireThat(input && (input.schema === undefined || input.schema === "offer-session/1"), "不支持的进度文件格式。");
+    const report = audit(input);
+    const items = history(input.history || []);
+    const topics = unique([...report.topics, ...items.filter(r => same(r.context, report.context)).map(r => r.topic)]);
+    const rank = ["仍卡住","需要提示","未练","本轮独立答出","跨日变式已通过"];
+    const practice = topics.map(k => progress(report.context, items, k))
+      .sort((a,b) => rank.indexOf(a.status) - rank.indexOf(b.status));
+    return {...report, practice,...(input.answer ? {followUp:followUp(input.answer)} : {})};
+  }
+  // Summaries are private. Only include the selected record, never resume, JD or file paths.
+  function recap(record) {
+    const r=normalizeRecord(record), spec=bank[r.topic];
+    const status={independent:"独立答出",hint:"借助提示",gap:"还没说清"}[r.result];
+    const rows=[
+      ["本题",spec.questions[r.variant]],["首答",r.note||"未附要点"],
+      ...(r.probe?[["追问",r.probe.question],["补答",r.probe.note]]:[]),
+      ["自评",status+(r.hinted&&r.result!=="hint"?"（看过提示）":"")],
+      ["复核方法",r.probe?reviewProbe(r.probe.id):spec.check],
+      ["下次练习",spec.exercise]
+    ];
+    return {title:r.day+" · "+spec.name+" · 情境 "+(r.variant+1),rows};
+  }
+  function schedule(practice,day) {
+    // New topics aren't overdue. Keep unfinished work ahead of spaced practice.
+    const rank=["仍卡住","需要提示","本轮独立答出"];
+    return practice.filter(p=>p.last&&p.status!=="跨日变式已通过").map(p=>{
+      const due=p.last.result!=="independent" || p.last.day<day;
+      return {topic:p.topic,name:p.name,day:p.last.day,status:p.status,due,
+        action:!due?"隔天再练":p.last.result==="independent"?"换题复测":"再练一道"};
+    }).sort((a,b)=>Number(b.due)-Number(a.due)||rank.indexOf(a.status)-rank.indexOf(b.status)||a.day.localeCompare(b.day));
+  }
+  return {factTypes, bank, audit, plan, context, normalizeRecord, history, progress, same, topicsFor, followUp, reviewProbe, recap, schedule,
+          isSensitive: value=>sensitive.test(value), requiresConfirmation: source=>claims.codeOnly.test(source)};
+})();
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = Coach;
+  if (require.main === module) {
+    try {
+      const input = JSON.parse(require("node:fs").readFileSync(0, "utf8").replace(/^\uFEFF/, ""));
+      console.log(JSON.stringify(Coach.plan(input), null, 2));
+    } catch (error) {
+      console.error(error instanceof SyntaxError ? "请输入有效的 UTF-8 JSON。" : error.message);
+      process.exitCode = 2;
+    }
+  }
+}
+
+</script>
+<script>
+/* Local-only UI. Imported strings are rendered as text, never as HTML. */
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  function el(tag, content, cls) {
+    const n = document.createElement(tag);
+    if (content !== undefined) n.textContent = content;
+    if (cls) n.className = cls;
+    return n;
+  }
+  const div = cls => el("div", undefined, cls);
+  function button(label, fn, cls) {
+    const b = el("button", label, cls);
+    b.onclick = fn;
+    return b;
+  }
+  const outcome = {independent:"独立答出", hint:"借助提示", gap:"还没说清"};
+  const demos = [
+    {context:{project:"教务选课系统",role:"Java 后端",stage:"校招",version:"A"},
+     jd:"熟悉 MySQL 与并发控制。用过 Redis 优先。",
+     resume:"主导教务系统上线，支撑 200 人同时在线选课。\n用 MySQL 乐观锁防止超选，接口性能提升 80%。",
+     facts:[
+       {type:"本人动作",text:"在三人课程项目中开发选课模块后端",source:"项目分工表 · 选课模块"},
+       {type:"本人动作",text:"用 MySQL 乐观锁防止超选",source:"提交记录 · 选课逻辑"},
+       {type:"模拟测试",text:"用 JMeter 模拟 200 并发选课",source:"本人压测笔记 · 场景 2",basis:"课程环境，线程组设置为 200"},
+     ]},
+    {context:{project:"校园活动看板",role:"前端开发",stage:"实习",version:"A"},
+     jd:"使用 React 开发交互页面。了解性能优化。每周到岗三天。",
+     resume:"独立负责全部前端，首屏耗时减少 60%。\n在 React 列表中处理旧请求覆盖筛选结果的问题。",
+     facts:[
+       {type:"本人动作",text:"在 React 列表中处理旧请求覆盖筛选结果的问题",source:"活动列表 PR · 第 2 次提交"},
+       {type:"团队成果",text:"团队完成后台及可视化大屏",source:"答辩报告"},
+       {type:"待核实",text:"首屏耗时减少 60%",source:"旧简历，缺对照记录"}]},
+    {context:{project:"课程资料检索",role:"算法工程",stage:"校招",version:"A"},
+     jd:"实现文档检索与问答评测。熟悉 Python 和 RAG。",
+     resume:"主导大模型训练，线上准确率达到 98%。\n对课程文档做分段和向量检索。",
+     facts:[
+       {type:"本人动作",text:"对课程文档做分段和向量检索",source:"课程作业 · 检索模块"},
+       {type:"模拟测试",text:"在离线评测中测得 Recall@5 为 82%",source:"评测报告 · 表 1",basis:"50 个标注问题，41 个在前五条命中"},
+       {type:"团队成果",text:"队友负责调用现成模型生成回答",source:"项目分工记录"}]},
+  ];
+  const tracks=[
+    ["backend","后端","concurrency","200 并发是模拟压测，能写成 200 人同时在线吗？"],
+    ["frontend","前端","frontend","团队做的看板，哪些功能能写成自己独立完成？"],
+    ["ai","AI 检索","retrieval","前五条检索命中率 82%，能写成回答准确率吗？"]
+  ];
+  const demoIndex=()=>demos.findIndex(d=>d.context.project===data.context.project);
+  let exampleResume="";
+  function replacedExample() {
+    return data.demo && data.resume.trim()!==exampleResume.trim();
+  }
+  function switchExample(index) {
+    if(!replaceOK())return;
+    $("examples").close();
+    setData(fromExample(index),"audit");
+  }
+  tracks.forEach((t,i)=>$("directions").append(button(t[1],()=>{
+    if(demoIndex()!==i)switchExample(i);
+  })));
+  function renderStarter() {
+    const index=demoIndex();
+    $("starter").hidden=!data.demo || index<0 || current!=="audit" || replacedExample();
+    if($("starter").hidden)return;
+    const [,,topic,reason]=tracks[index];
+    $("exampleReason").textContent=reason;
+    [...$("directions").children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
+    $("startPractice").textContent="试答一题 · "+Coach.progress(data.context,data.history,topic).next;
+    $("startPractice").onclick=()=>{
+      selected=topic;focus="";navigate("drill");
+      $("qNote").focus();
+    };
+  }
+  function fromExample(index) {
+    return {...JSON.parse(JSON.stringify(demos[index])), history:[], demo:true};
+  }
+  let data = fromExample(0), git = null, current = "audit", selected = "", focus = "";
+  let dirty = false, newProject = false, timer, mode, turn, pendingGit = null, pendingResume = "", beforeEdit=null;
+  const seen = new Set();
+  function turnKey() {return JSON.stringify([data.context,selected,turn.variant,today()]);}
+  function notify(s) {
+    clearTimeout(timer);
+    $("message").textContent = s;
+    $("message").hidden = false;
+    timer = setTimeout(() => { $("message").hidden = true; }, 4200);
+  }
+  function run(fn) {
+    try { return fn(); } catch (e) { notify(e.message); }
+  }
+  function hasWork() { return dirty || Boolean($("qNote").value.trim()); }
+  function replaceOK() { return !hasWork() || confirm("将替换当前内容。未导出的改动会丢失，继续吗？"); }
+  function today() {
+    const d = new Date();
+    return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  }
+  function download(name, body, type) {
+    const url = URL.createObjectURL(new Blob([body], {type}));
+    const a = document.createElement("a");
+    a.href = url; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+  function syncHeader() {
+    const c = data.context;
+    $("stageTitle").textContent = c.project;
+    $("context").textContent = [c.role, c.stage, "简历 " + c.version,
+      data.demo ? "教学示例，点击「新建项目」换成你的材料" : "本地练习"].join("　/　");
+    $("sample").hidden = !data.demo;
+  }
+  function setData(next, view) {
+    beforeEdit=null;
+    data = next; dirty = false; git = null; selected = ""; focus = "";
+    exampleResume=demos[demoIndex()]?.resume??data.resume;
+    $("resume").value = data.resume;
+    $("jd").value=data.jd||"";
+    $("limit").querySelector("[data-custom]")?.remove();
+    if(data.maxChars && ![60,105,150].includes(data.maxChars)){
+      const extra=new Option(data.maxChars+" 字",String(data.maxChars));
+      extra.dataset.custom="";$("limit").add(extra);
+    }
+    $("limit").value=String(data.maxChars??"");
+    resetAnswer(); renderGit(); renderFacts(); syncHeader(); navigate(view);
+  }
+  function target(isNew, report = null, resume = "") {
+    pendingGit=report;
+    pendingResume=resume;
+    newProject = isNew;
+    const ctx = isNew ? {project:report?.project_id||"", role:"",stage:"实习",version:"A"} : data.context;
+    $("formTitle").textContent = isNew ? "新建项目" : "编辑目标";
+    $("projectName").readOnly = !isNew || Boolean(report?.project_id);
+    $("projectName").value = ctx.project;
+    for (const key of ["role","stage","version"]) $(key).value = ctx[key];
+    $("settings").showModal();
+  }
+  $("fresh").onclick = () => { if (replaceOK()) target(true); };
+  $("adopt").onclick = () => {
+    const text=data.resume.replace(exampleResume,"").trim();
+    if(replaceOK())target(true,null,text);
+  };
+  $("edit").onclick = () => target(false);
+  $("contextForm").onsubmit = event => {
+    event.preventDefault();
+    const src = {project:$("projectName").value};
+    for (const key of ["role","stage","version"]) src[key] = $(key).value;
+    let ctx;
+    try { ctx = Coach.context(src); } catch (e) { alert(e.message); return; }
+    if (!newProject && !canSwitch()) return;
+    $("settings").close();
+    if (newProject) {
+      setData({context:ctx, facts:[], history:[], resume:pendingResume, demo:false}, pendingResume?"audit":"project");
+      dirty=Boolean(pendingResume);
+      pendingResume="";
+      if(pendingGit) {git=pendingGit;pendingGit=null;renderGit();}
+    }
+    else {
+      data.context=ctx; beforeEdit=null;dirty=true; selected=""; focus=""; resetAnswer();
+      syncHeader(); navigate(current);
+    }
+  };
+  $("demo").onclick = () => $("examples").showModal();
+  demos.forEach((d,i) => $("sampleButtons").append(button(d.context.role+" · "+d.context.project,()=>switchExample(i))));
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+
+  function renderFacts() {
+    const list = $("facts");
+    list.replaceChildren();
+    if (!data.facts.length) list.append(el("p","暂时没有事实。可以先写「我具体做了什么」，再补来源。","notice"));
+    data.facts.forEach((fact,i) => {
+      const item = div("fact");
+      const top = div("flex");
+      const select = el("select");
+      select.setAttribute("aria-label","E"+(i+1)+" 材料类型");
+      Coach.factTypes.forEach(t => select.add(new Option(t,t)));
+      select.value=fact.type;
+      const confirmLine=el("label",undefined,"fine");
+      const check=el("input");
+      check.type="checkbox";
+      confirmLine.append(check," 我已对照分工或运行记录核实这条事实");
+      function updateConfirmation(reset) {
+        if(reset) {delete fact.attested;dirty=true;}
+        confirmLine.hidden=!Coach.requiresConfirmation(fact.source) || ["团队成果","待核实","有冲突"].includes(fact.type);
+        check.disabled=!fact.text.trim();
+        check.checked=!check.disabled && fact.attested===fact.text.trim();
+      }
+      check.onchange=()=>{fact.attested=check.checked?fact.text.trim():undefined;dirty=true;};
+      select.onchange = () => { fact.type=select.value; updateConfirmation(true); };
+      top.append(el("b","E"+(i+1),"label"),select,button("移除",() => {
+        if (fact.text && !confirm("从本次练习中移除这条事实？")) return;
+        data.facts.splice(i,1); dirty=true; renderFacts();
+      },"subtle danger fine"));
+      function field(key,label) {
+        const f = el(key==="text"?"textarea":"input");
+        f.value=fact[key] || ""; f.maxLength=key==="text"?420:key==="source"?220:240;
+        f.placeholder=label; f.setAttribute("aria-label","E"+(i+1)+" "+label);
+        f.oninput=() => {fact[key]=f.value; updateConfirmation(true);};
+        return f;
+      }
+      const pair = div("grid");
+      pair.append(field("source","来源，如 PR #18"),field("basis","数据口径 / 分工 / 基线"));
+      item.append(top,field("text","只写一项事实，保留限制条件"),pair,confirmLine);
+      updateConfirmation(false);
+      list.append(item);
+    });
+  }
+  function addFact(source="") {
+    if (data.facts.length>=100) return notify("单个项目最多 100 条事实。");
+    data.facts.push({type:source?"待核实":"本人动作",text:"",source,basis:"",project:data.context.project});
+    dirty=true; renderFacts();
+    $("facts").lastChild.querySelector("textarea").focus();
+  }
+  $("addFact").onclick = () => addFact();
+  $("resume").addEventListener("paste",e=>{
+    if (data.demo && $("resume").selectionStart===0 && $("resume").selectionEnd===$("resume").value.length) {
+      e.preventDefault();
+      const pasted=e.clipboardData.getData("text/plain");
+      if(pasted.length>12000) return notify("这段文字超过 12000 字，请按项目分开检查。");
+      if(pasted.trim()&&replaceOK()) target(true,null,pasted);
+    }
+  });
+  function editText(key) {
+    const clean=s=>(s||"").trim().replace(/[ \t]+/g," ");
+    if(data.history.some(r=>Coach.same(r.context,data.context)) && clean(data[key])!==clean($(key).value)) {
+      beforeEdit={context:data.context,resume:data.resume,jd:data.jd};
+      const base=data.context.version.replace(/-\d+$/,"").slice(0,42);
+      let n=2, ctx;
+      do { ctx={...data.context,version:base+"-"+n++}; }
+      while(data.history.some(r=>Coach.same(r.context,ctx)));
+      data.context=ctx; syncHeader();
+      notify("已保留原版记录。修改后的简历或岗位按 "+ctx.version+" 单独复练。");
+    }
+    data[key]=$(key).value; dirty=true;
+    if(beforeEdit && clean(data.resume)===clean(beforeEdit.resume) && clean(data.jd)===clean(beforeEdit.jd)) {
+      data.context=beforeEdit.context;beforeEdit=null;syncHeader();
+      notify("已恢复原文和对应的复练记录。");
+    }
+    selected=""; focus=""; renderAudit();
+  }
+  $("resume").oninput=()=>editText("resume");
+  $("jd").oninput=()=>editText("jd");
+  $("limit").onchange=()=>{
+    if($("limit").value)data.maxChars=Number($("limit").value);
+    else delete data.maxChars;
+    dirty=true;renderAudit();
+  };
+  function detail(req) {
+    const matches=req.evidence.map(e=>e.skill+" → "+e.ids.join("、"));
+    if(req.missing.length && req.type!=="资格") matches.push(
+      (req.alternative?"所列选项中未对应":"未对应")+"　"+req.missing.join("、"));
+    return matches.join("　/　");
+  }
+  function renderJob(plan) {
+    const job=plan.job;
+    if(!job) return;
+    $("jobPanel").hidden=false;
+    $("jobReview").hidden=!job.review.length;
+    $("jobReview").textContent="原句提到但改写未保留　"+job.review.join("、")+"。核对分工与完成程度，确认后再补入。";
+    const list=$("jobList");
+    list.replaceChildren();
+    if(job.excerpts.length){
+      const refs=el("details");
+      refs.append(el("summary","查看待核对的简历原句（"+job.excerpts.length+"）"));
+      for(const x of job.excerpts){
+        const row=div("row");
+        row.append(el("small","第 "+x.line+" 行 · "+x.skills.join("、")),el("p",x.text));
+        refs.append(row);
+      }
+      list.append(refs);
+    }
+    if(!job.requirements.length) list.append(el("small","请填写具体岗位职责和条件。"));
+    for(const req of job.requirements){
+      const row=div("row");
+      row.append(el("small",req.type+"　/　"+req.status),el("h3",req.text));
+      if(detail(req))row.append(el("small",detail(req)));
+      const id=req.evidence[0]?.ids[0], evidence=plan.facts.find(f=>f.id===id);
+      if(evidence) {
+        const topic=Coach.topicsFor(evidence.text)[0] || "architecture";
+        row.append(button("练 "+id+" · "+Coach.bank[topic].name+" →",()=>{
+          resetAnswer();selected=topic;focus=evidence.text;navigate("drill");
+        },"subtle fine"));
+      }
+      list.append(row);
+    }
+  }
+  function session() {
+    return replacedExample()?{...data,facts:[],jd:""}:data;
+  }
+  function getPlan() {
+    return Coach.plan(session());
+  }
+  function renderAudit() {
+    renderStarter();
+    $("adoptBox").hidden=!replacedExample();
+    $("factCount").disabled=replacedExample();
+    $("jd").disabled=replacedExample();
+    $("factCount").textContent = "核对项目证据（"+session().facts.filter(f=>f.text.trim()).length+"）";
+    const issues=$("issues"), counts=$("counts"), sources=$("sources");
+    [issues,counts,sources].forEach(n=>n.replaceChildren());
+    $("copy").disabled=true; $("report").disabled=true;
+    $("jobPanel").hidden=true;
+    $("omitted").hidden=true;$("omittedLines").replaceChildren();$("length").textContent="";
+    $("draft").textContent="从项目证据中填写已确认的事实。";
+    let plan;
+    try { plan=getPlan(); } catch(e) {
+      issues.append(el("p",data.resume.trim()?e.message:"贴一段项目经历，从最怕被追问的地方开始。","notice"));return;
+    }
+    for (const [risk,num] of Object.entries(plan.counts)) counts.append(el("span",risk+" "+num,"badge "+risk));
+    $("report").disabled=replacedExample();
+    renderJob(plan);
+    const draft=plan.draft.map(d=>d.text).join("\n");
+    $("draft").textContent=draft || (plan.omitted.length?"没有完整事实能放入当前字数。调高上限或精简证据原句。":"暂不生成正文。请先补充可用事实，或解决矛盾。");
+    $("length").textContent=plan.length+" 字 · 含标点、空格与换行";
+    if(plan.omitted.length){
+      $("omitted").hidden=false;
+      $("omittedTitle").textContent="因限字未放入的完整事实（"+plan.omitted.length+"）";
+      for(const item of plan.omitted)$("omittedLines").append(el("p",item.id+"　"+item.text,"row"));
+    }
+    $("copy").disabled=!draft;
+    for (const f of plan.facts) {
+      const status=f.blocked.length?f.blocked.join(" · "):"";
+      sources.append(el("p",f.id+"　"+(f.source||"未填写来源")+(status?"　/ "+status:"")));
+    }
+    plan.rows.forEach(row=>{
+      const card=div("row"), title=el("h3");
+      title.append(el("span",row.risk,"badge "+row.risk),el("span",row.text));
+      card.append(title);
+      if (row.match) card.append(el("p",row.evidence.join("、")+(row.match==="equivalent"?" · 常见等义写法，正文保留证据原句。":" · 与已核对原句一致。"),"reason"));
+      for (const issue of row.issues) card.append(el("p",issue.reason,"reason"));
+      card.append(button("练习追问 · "+Coach.bank[row.topic].name+" →",()=>{
+        if (!canSwitch()) return;
+        resetAnswer(); selected=row.topic; focus=row.text; navigate("drill");
+      },"subtle prompt"));
+      issues.append(card);
+    });
+  }
+  $("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText($("draft").textContent); notify("已复制正文。"); }
+    catch { const selection=window.getSelection();selection.removeAllRanges();
+      const range=document.createRange();range.selectNodeContents($("draft"));selection.addRange(range);
+      notify("已选中正文，请手动复制。"); }
+  };
+  $("check").onclick=()=>{renderAudit();$("issues").scrollIntoView({block:"nearest"});};
+  $("report").onclick=()=>run(()=>{
+    const plan=getPlan();
+    if (Coach.isSensitive(data.resume) || plan.facts.some(f=>f.blocked.includes("请先脱敏"))) throw new Error("导出前请先移除联系方式或敏感字段。");
+    const lines=["项目 · "+data.context.project,"目标 · "+data.context.role+" / "+data.context.stage+" / "+data.context.version,
+      "仅为规则初筛，请核对每项事实。","","逐句核对"];
+    for (const r of plan.rows) lines.push("第 "+r.line+" 行 / "+r.risk+"　"+r.text,
+      ...r.issues.map(i=>i.reason), "对应证据 "+(r.evidence.join("、")||"待核实"),"追问　"+Coach.bank[r.topic].questions[0],"");
+    lines.push("有依据的改写稿 · "+plan.length+" 字",$("draft").textContent);
+    for(const f of plan.omitted)lines.push("因限字未放入　"+f.id+"　"+f.text);
+    lines.push("","事实与出处");
+    for (const f of plan.facts) lines.push([f.id,f.type,f.text,f.source,f.basis,f.blocked.join("、")].filter(Boolean).join("　/　"));
+    if(plan.job) {
+      lines.push("","岗位要求与项目证据","仅按技术词提供线索，需另行核对实际任务及资格。");
+      for(const req of plan.job.requirements) lines.push([req.type,req.text,req.status,detail(req)].filter(Boolean).join("　/　"));
+      if(plan.job.review.length) lines.push($("jobReview").textContent);
+      for(const x of plan.job.excerpts) lines.push("待核对原句 · 第 "+x.line+" 行　"+x.text);
+    }
+    download("offer-checkup.txt",lines.join("\n"),"text/plain;charset=utf-8");
+  });
+
+  function renderGit() {
+    const summary=$("gitSummary"), list=$("gitList");
+    summary.replaceChildren();list.replaceChildren();
+    $("clearGit").hidden=!git;
+    $("evidenceQuestions").replaceChildren(...[
+      "哪一部分是你亲自改的？选一笔提交，对照具体差异。",
+      "这段代码走过哪条入口，失败时能观察到什么？",
+      "结果来自课程测试还是真实环境？指标的单位和基线是什么？"
+    ].map((q,i)=>el("p",(i+1)+". "+q,"row")));
+    if(!git) return;
+    const p=git.project;
+    const langs=Object.entries(p.languages_by_source_files || {}).map(([k,v])=>k+" "+v).join(" · ");
+    summary.append(el("h3",[git.repo,git.ref,git.head.slice(0,10)].filter(Boolean).join(" · ")),el("small","按源文件数　"+(langs||"未识别")));
+    if(git.pr?.number) summary.append(el("p","PR #"+git.pr.number+" · "+git.pr.state));
+    for (const [key,label] of [["entrypoints","候选入口"],["manifests","依赖清单"],["tests","测试位置"],["source","源码样本"]]) {
+      if (p.locations?.[key]?.length) summary.append(el("small",label+"　"+p.locations[key].slice(0,3).join("、")));
+    }
+    const flags=[git.fork&&"Fork 项目",git.shallow&&"浅克隆",git.limit_reached&&"历史未查全",
+      git.ambiguous_name&&"同名作者对应多个邮箱",git.pr?.api_capped&&"PR 超出 API 上限",
+      p.tree_truncated&&"目录截断",git.next_offset!=null&&"还有候选改动"].filter(Boolean);
+    summary.append(el("p","本次检查 "+git.examined+" 条记录。"+(git.identity==="project_only"?"仅看项目，未核实个人身份。":"候选 "+git.matches+" 条，需核对实际分工。")+
+      (flags.length?"注意　"+flags.join("、"):""),"notice"+(flags.length?" warn":"")));
+    const leads = new Map();
+    if (p.leads) {
+      const snapshot=div("row");
+      snapshot.append(el("h3","指定版本中的实现与测试"),el("small",
+        p.leads.length?"优先匹配路径，余量抽查内容。请和下方作者、PR 改动分开核对。行号仅供阅读，不表示已执行。":"本次取样未命中。可改用仓库内文件名或 --path。"));
+      if(Number.isInteger(p.snapshot_files_checked)) snapshot.append(el("small","已抽查 "+p.snapshot_files_checked+" 个文件的内容。"));
+      for (const f of p.leads) {
+        const row=div("notice"), sha=git.head.slice(0,10);
+        const citation=[git.repo,sha,f.path].filter(Boolean).join(" ");
+        row.append(el("code",f.path),el("small",(f.kind==="test"?"测试":"实现")+
+          (f.skipped?" · 内容未读取":!f.signals.length?" · 仅路径匹配":"")));
+        for(const s of f.signals) {
+          const ref=citation+":"+s.line;
+          if(!leads.has(s.topic)&&leads.size<3) leads.set(s.topic,ref);
+          if(ref.length<=220) row.append(button(s.label+" L"+s.line+" · 待核实",()=>addFact(ref),"subtle fine"));
+          else row.append(el("small",s.label+" L"+s.line));
+        }
+        if(!f.signals.length && citation.length<=220) row.append(button("作为待核实来源",()=>addFact(citation),"subtle fine"));
+        snapshot.append(row);
+      }
+      if(p.leads_truncated) snapshot.append(el("small","未遍历全部文件内容。可用 --path 核对遗漏文件。"));
+      list.append(snapshot);
+    }
+    for(const c of [...git.candidate_sample,...(git.project_sample||[])]) {
+      const box=div("row"), sha=c.commit.slice(0,10);
+      box.append(el("b",sha+"　"+c.date),el("small",[c.coauthor_trailer&&"有共同署名",c.files_unavailable&&"无法判断边界提交",c.files_truncated&&"文件列表有截断",c.excluded&&("已略过 "+c.excluded+" 个文件")].filter(Boolean).join("　")));
+      for (const f of (c.changes||[]).slice(0,20)) {
+        const line=f.signals?.[0]?.line || f.hunks?.find(h=>h.after[1])?.after[0];
+        const citation=[git.repo,sha,f.path+(line?":"+line:"")].filter(Boolean).join(" ");
+        const tag=(f.signals||[]).map(s=>s.label+" L"+s.line).join(" · ");
+        for (const s of f.signals||[]) {
+          if (Object.hasOwn(Coach.bank,s.topic) && !leads.has(s.topic) && leads.size<3)
+            leads.set(s.topic,sha+" "+f.path+":"+s.line);
+        }
+        const row=div("notice");
+        row.append(el("code",f.path),el("small",f.kind+"　+"+(f.added??"?")+" / −"+(f.deleted??"?")+(tag?"　"+tag:"")));
+        if(f.added>0 && citation.length<=220) row.append(button("作为待核实来源",()=>addFact(citation),"subtle fine"));
+        box.append(row);
+      }
+      list.append(box);
+    }
+    if(leads.size) {
+      $("evidenceQuestions").replaceChildren(...[...leads].map(([topic,source])=>{
+        const p=div("row");
+        p.append(el("b",Coach.bank[topic].name),el("small",source),el("p",Coach.bank[topic].questions[0]));
+        return p;
+      }));
+    }
+  }
+  $("clearGit").onclick=()=>{git=null;renderGit();};
+  function choose(kind) { mode=kind; $("file").value=""; $("file").click(); }
+  $("importGit").onclick=()=>choose("git");
+  $("load").onclick=()=>choose("progress");
+  $("file").onchange=async()=>{
+    const file=$("file").files[0];
+    if(!file) return;
+    try {
+      if(file.size>4000000) throw new Error("请选择小于 4 MB 的文件。");
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      const parsed=JSON.parse(new TextDecoder(bytes[0]===255&&bytes[1]===254?"utf-16le":"utf-8").decode(bytes));
+      if(mode==="git") {
+        if(parsed.schema!=="offer-project/1" || !parsed.project || typeof parsed.project!=="object" ||
+           !Array.isArray(parsed.candidate_sample) || !Array.isArray(parsed.project_sample||[]) ||
+           (parsed.project_id!==undefined && (typeof parsed.project_id!=="string" || !parsed.project_id.trim() ||
+             parsed.project_id.length>50 || Coach.isSensitive(parsed.project_id))) ||
+           !/^[a-f\d]{40,64}$/.test(parsed.head)) throw new Error("请选择 git_evidence.py 生成的项目报告。");
+        const commits=[...parsed.candidate_sample,...(parsed.project_sample||[])];
+        const matches=parsed.project.leads??[];
+        if(!Array.isArray(matches) || matches.length>8 || matches.some(f=>typeof f?.path!=="string" ||
+          !["test","source"].includes(f.kind) || !Array.isArray(f.signals) || f.signals.length>24 ||
+          f.signals.some(s=>!Number.isInteger(s?.line)||s.line<1||typeof s.label!=="string"||
+            !Object.hasOwn(Coach.bank,s.topic)))) throw new Error("版本线索格式不正确。");
+        if(commits.length>10 || commits.some(c=>!/^[a-f\d]{40,64}$/.test(c.commit) ||
+            (c.changes||[]).length>20 || (c.changes||[]).some(f=>typeof f.path!=="string" ||
+            !Array.isArray(f.signals||[]) || !Array.isArray(f.hunks||[])))) throw new Error("改动记录格式不正确。");
+        if(data.demo) {
+          if(!replaceOK())return;
+          target(true,parsed);
+          return;
+        }
+        if(parsed.project_id && parsed.project_id!==data.context.project)
+          throw new Error("项目代号不符。请新建对应项目或重新生成报告。");
+        if(!parsed.project_id && !confirm("报告没有项目代号。请确认 "+(parsed.repo||"本地版本")+" "+parsed.head.slice(0,10)+" 属于「"+data.context.project+"」。")) return;
+        const previous=git;
+        try {git=parsed; renderGit();} catch(e) {git=previous; renderGit(); throw e;}
+        notify("已读取项目报告。点击具体变更后核实个人分工。");
+      } else {
+        if(parsed.schema!=="offer-session/1" || !Array.isArray(parsed.facts)
+           || typeof parsed.resume!=="string") throw new Error("请选择练习室导出的进度文件。");
+        const ctx=Coach.context(parsed.context);
+        const checked=Coach.audit({context:ctx,facts:parsed.facts,resume:parsed.resume||"空",jd:parsed.jd,maxChars:parsed.maxChars});
+        const records=Coach.history(parsed.history);
+        const next={context:ctx,history:records,resume:parsed.resume,jd:parsed.jd??"",demo:parsed.demo===true,
+          facts:checked.facts.map(({type,text,source,basis,project,attested})=>({type,text,source,basis,project,attested}))};
+        if(parsed.maxChars!==undefined)next.maxChars=parsed.maxChars;
+        if(!replaceOK()) return;
+        setData(next,records.length&&next.resume?"drill":"audit"); notify("已导入本地进度。");
+      }
+    } catch(err) { notify(err instanceof SyntaxError||err instanceof TypeError?"文件格式不正确，请检查内容。":err.message); }
+  };
+  $("save").onclick=()=>run(()=>{
+    if(replacedExample())return notify("请先用当前文字新建项目，避免混入示例材料。");
+    const facts=data.facts;
+    const check=Coach.audit({...data,facts,resume:data.resume.trim()||"空"});
+    if (Coach.isSensitive(data.resume)||check.facts.some(f=>f.blocked.includes("请先脱敏"))) throw new Error("内容中包含敏感字段，请先脱敏。");
+    if($("qNote").value.trim()&&!confirm("未自评的回答不会导出。继续导出已完成内容？")) return;
+    download("offer-session-"+today()+".json",JSON.stringify({schema:"offer-session/1",...data,facts},null,2),"application/json");
+    dirty=false;
+    notify("已导出原句、岗位描述、事实和复练进度。请私密保管。");
+  });
+
+  function canSwitch() { return !$("qNote").value.trim() || confirm("当前回答还未记录。放弃草稿并继续吗？"); }
+  function practiceTopic(topic) {
+    if(!canSwitch())return;
+    resetAnswer();selected=topic;focus="";renderPractice();
+    $("qLabel").scrollIntoView({block:"nearest"});
+  }
+  function renderReview(scoped,practice) {
+    const last=scoped.at(-1);
+    $("recent").hidden=!last;
+    $("recapBody").replaceChildren();
+    if(last) {
+      $("recentTitle").textContent="最近一次 · "+Coach.bank[last.topic].name+" · "+outcome[last.result];
+      $("recentHelp").textContent=last.day===today()?"卡片只显示上一题。可以先试下一题，再回来对照。":
+        "隔天复测前查看同考点旧答，今天该考点会按看过提示记录。";
+      $("openRecap").onclick=()=>{
+        if(last.day!==today()){
+          reviewed.add(reviewKey(last.topic));
+          if(selected===last.topic && $("ratings").hidden) markReview();
+        }
+        const card=Coach.recap(last);
+        $("recapTitle").textContent=card.title;
+        $("recapBody").replaceChildren(...card.rows.map(([label,value])=>{
+          const n=div("row");n.append(el("small",label),el("p",value));return n;
+        }));
+        $("recapFile").onclick=()=>download("offer-review-"+last.day+".txt",
+          [card.title,...card.rows.map(([label,value])=>label+"　"+value)].join("\n"),"text/plain;charset=utf-8");
+        $("recapNext").onclick=()=>{$("recap").close();practiceTopic(last.topic);};
+        $("recap").showModal();
+      };
+    } else $("openRecap").onclick=null;
+    const rows=Coach.schedule(practice,today());
+    $("schedule").hidden=!rows.length;
+    $("queue").replaceChildren(...rows.map(item=>{
+      const n=div("row flex"),info=div("");
+      info.append(el("b",item.name),el("small",item.day+" · "+item.status));
+      n.append(info,item.due?button(item.action+" →",()=>practiceTopic(item.topic),"fine"):el("span",item.action,"badge"));
+      return n;
+    }));
+  }
+  const reviewed=new Set();
+  const reviewKey=topic=>JSON.stringify([data.context,topic,today()]);
+  function markReview() {
+    turn.hinted=true;
+    $("reviewed").hidden=false;
+    document.querySelector("[data-result=independent]").disabled=true;
+  }
+  function resetAnswer() {
+    turn=null;
+    $("reviewed").hidden=true;
+    $("qNote").value="";$("qNote").readOnly=false;
+    $("probeNote").value="";$("probeNote").readOnly=false;
+    $("probeBox").hidden=true;$("probe").hidden=false;
+    $("probeReview").hidden=true;$("probeReview").replaceChildren();
+    $("guide").hidden=true;$("ratings").hidden=true;
+    $("reveal").hidden=false;$("finish").hidden=false;
+    document.querySelector("[data-result=independent]").disabled=false;
+  }
+  function renderPractice(variant) {
+    let plan;
+    try {plan=getPlan();} catch (e) {notify("请先在简历体检中填写一条项目描述。");navigate("audit");return;}
+    const scoped=data.history.filter(item=>Coach.same(item.context,data.context));
+    const item=plan.practice.find(p=>p.topic===selected)||plan.practice[0];
+    selected=item.topic;
+    const spec=Coach.bank[selected];
+    turn={topic:selected,variant:variant??item.variant,level:item.level,hinted:false};
+    if(reviewed.has(reviewKey(selected)))markReview();
+    if (seen.has(turnKey()) || scoped.some(r=>r.day===today()&&r.topic===selected&&r.variant===turn.variant)) {
+      $("reveal").onclick();
+    }
+    $("qLabel").textContent=spec.name+"　/　层级 "+item.level+"　·　情境 "+(turn.variant+1);
+    const anchor=focus || plan.rows.find(r=>r.topic===selected)?.text ||
+      plan.facts.find(f=>f.project===data.context.project && Coach.topicsFor(f.text).includes(selected))?.text || data.context.project;
+    $("anchor").textContent="围绕「"+anchor+"」";
+    $("prompt").textContent=spec.questions[turn.variant];
+    $("criteria").textContent=spec.check;
+    $("topics").replaceChildren(...plan.practice.map(p=>{
+      const b=button("",()=>practiceTopic(p.topic),"topic"+(selected===p.topic?" active":""));
+      b.append(el("span",p.name),el("small",p.status));return b;
+    }));
+    const last=$("previous");
+    last.replaceChildren(el("h2","同一考点的变化"));
+    if(!item.last) last.append(el("p","当前岗位、阶段和简历版本下，还没有这个考点的记录。","muted"));
+    for(const r of [item.previous,item.last].filter(Boolean)) {
+      last.append(el("p",r.day+"　情境 "+(r.variant+1)+" · "+outcome[r.result],"row"),el("small",r.note||"未附要点","review"));
+    }
+    if(item.last) last.append(el("small","下一步　"+item.exercise,"review"));
+    $("tests").replaceChildren(...[...scoped].reverse().map(r=>{
+      const n=div("row");
+      n.append(el("b",Coach.bank[r.topic].name+" · "+outcome[r.result]),el("small",r.day+" · 情境 "+(r.variant+1)));
+      if(r.note) n.append(el("small",r.note,"review"));
+      if(r.probe) n.append(el("small","追问　"+r.probe.question+"　补答　"+r.probe.note,"review"));
+      return n;
+    }));
+    if(!scoped.length) $("tests").append(el("small","尚未完成自评。"));
+    $("undo").disabled=!scoped.length;
+    renderReview(scoped,plan.practice);
+    showReview(!$("guide").hidden);
+  }
+  function showReview(visible) {
+    document.querySelectorAll(".review").forEach(n=>n.hidden=!visible);
+  }
+  $("undo").onclick=()=>{
+    if(!canSwitch()||!confirm("撤销本版最近一次自评？")) return;
+    const record=[...data.history].reverse().find(r=>Coach.same(r.context,data.context));
+    if(record) data.history.splice(data.history.lastIndexOf(record),1);
+    dirty=true;resetAnswer();renderPractice();
+  };
+  $("skip").onclick=()=>{
+    if(!canSwitch())return;
+    const next=(turn.variant+1)%Coach.bank[selected].questions.length;
+    resetAnswer();renderPractice(next);
+  };
+  $("reveal").onclick=()=>{
+    seen.add(turnKey());
+    turn.hinted=true;
+    showReview(true);
+    $("guide").textContent=Coach.bank[selected].check;
+    $("guide").hidden=false;$("reveal").hidden=true;
+    document.querySelector("[data-result=independent]").disabled=true;
+  };
+  $("probe").onclick=()=>run(()=>{
+    if(!$("qNote").value.trim()) return notify("请先填写首答要点，再根据回答追问。");
+    const follow=Coach.followUp($("qNote").value);
+    turn.probe={id:follow.id};
+    $("probeQuestion").textContent=follow.question;
+    $("qNote").readOnly=true;$("probe").hidden=true;$("probeBox").hidden=false;
+    $("probeNote").focus();
+  });
+  $("finish").onclick=()=>{
+    if(!$("qNote").value.trim()) {notify("请先写下要点，卡住时也可以填「暂时不会」。");return;}
+    if(Coach.isSensitive($("qNote").value)){notify("请删去摘要中的联系方式和敏感字段。");return;}
+    if(turn.probe) {
+      const note=$("probeNote").value.trim();
+      if(!note) return notify("请补充追问要点。没有答出时可以填「暂时不会」。");
+      if(Coach.isSensitive(note)) return notify("请删去追问摘要中的联系方式和敏感字段。");
+      turn.probe.note=note;
+      $("probeNote").readOnly=true;
+      $("probeReview").replaceChildren(el("b","首答与补答分开看"),el("p","首答　"+$("qNote").value),
+        el("p","补答　"+note),el("p","复核方法　"+Coach.reviewProbe(turn.probe.id)));
+      $("probeReview").hidden=false;
+    }
+    $("probe").hidden=true;
+    seen.add(turnKey());
+    showReview(true);
+    $("qNote").readOnly=true;$("ratings").hidden=false;$("finish").hidden=true;$("reveal").hidden=true;
+  };
+  document.querySelectorAll("[data-result]").forEach(b=>b.onclick=()=>run(()=>{
+    if($("ratings").hidden)return;
+    const record=Coach.normalizeRecord({...turn, context:data.context,day:today(),result:b.dataset.result,note:$("qNote").value});
+    data.history=Coach.history([...data.history,record]);beforeEdit=null;dirty=true;
+    resetAnswer();renderPractice();$("recent").scrollIntoView({block:"nearest"});
+    notify("本题已记录。可查看复盘卡，或直接试下一题。");
+  }));
+  function navigate(view) {
+    if(current==="drill" && view!=="drill"){
+      if(!canSwitch()) return;
+      resetAnswer();focus="";
+    }
+    const sameTurn=current==="drill"&&view==="drill"&&turn;
+    current=view;
+    renderStarter();
+    for(const id of ["audit","project","drill"]) $(id).hidden=view!==id;
+    document.querySelectorAll("nav [data-view]").forEach(b=> b.setAttribute("aria-current",b.dataset.view===view?"step":"false"));
+    if(view==="audit")renderAudit();
+    if(view==="drill"&&!sameTurn)renderPractice();
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>navigate(b.dataset.view));
+  const track=tracks.findIndex(([key])=>location.hash==="#"+key);
+  setData(track<0?data:fromExample(track), "audit");
+})();
+
+</script>
+</body>
+</html>
+
+<!--
+MIT License
+
+Copyright (c) 2026 dominciyue
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
