@@ -144,13 +144,28 @@ const Coach = (() => {
     // Assemble exclusively from confirmed inputs. Keep trace IDs out of the copyable text.
     let draft = disputed ? [] : ready.filter((f, i) =>
       ready.findIndex(x => norm(x.text) === norm(f.text)) === i).map(f => ({id:f.id, text:f.text, source:f.source}));
-    const job=jd ? jobs.analyze(jd,resume,disputed?[]:ready,draft) : null;
+    let job=jd ? jobs.analyze(jd,resume,disputed?[]:ready,draft) : null;
     if(job) draft=job.order.map(id=>draft.find(d=>d.id===id));
+    const limit=input.maxChars;
+    const omitted=[];
+    if(limit!==undefined){
+      requireThat(Number.isInteger(limit)&&limit>=1&&limit<=12000,"正文上限应为 1 到 12000 的整数。");
+      let used=0;
+      draft=draft.filter(item=>{
+        const cost=Array.from(item.text).length+(used?1:0);
+        if(used+cost>limit){omitted.push(item);return false;}
+        used+=cost;
+        return true;
+      });
+      // A matched evidence ID can still be absent from the final text.
+      if(job&&omitted.length) job=jobs.analyze(jd,resume,ready,draft);
+    }
+    const length=Array.from(draft.map(item=>item.text).join("\n")).length;
     const priority = rows.slice().sort((a,b) => "高中低".indexOf(a.risk) - "高中低".indexOf(b.risk));
     const topics = unique([...priority.filter(r=>r.issues.length).map(r=>r.topic),
       ...priority.flatMap(r => r.issues.map(i=>i.topic)),
       ...ready.flatMap(f => topicsFor(f.text)), ...rows.flatMap(r => topicsFor(r.text)), "architecture"]);
-    return {context:ctx, facts, rows, draft, topics, ...(job?{job}:{}), counts:Object.fromEntries(
+    return {context:ctx, facts, rows, draft, length, omitted, topics, ...(job?{job}:{}), counts:Object.fromEntries(
       [..."高中低"].map(risk => [risk, rows.filter(r => r.risk === risk).length]))};
   }
   function topicsFor(s) {
@@ -372,7 +387,29 @@ const Coach = (() => {
       .sort((a,b) => rank.indexOf(a.status) - rank.indexOf(b.status));
     return {...report, practice,...(input.answer ? {followUp:followUp(input.answer)} : {})};
   }
-  return {factTypes, bank, audit, plan, context, normalizeRecord, history, progress, same, topicsFor, followUp, reviewProbe,
+  // Summaries are private. Only include the selected record, never resume, JD or file paths.
+  function recap(record) {
+    const r=normalizeRecord(record), spec=bank[r.topic];
+    const status={independent:"独立答出",hint:"借助提示",gap:"还没说清"}[r.result];
+    const rows=[
+      ["本题",spec.questions[r.variant]],["首答",r.note||"未附要点"],
+      ...(r.probe?[["追问",r.probe.question],["补答",r.probe.note]]:[]),
+      ["自评",status+(r.hinted&&r.result!=="hint"?"（看过提示）":"")],
+      ["复核方法",r.probe?reviewProbe(r.probe.id):spec.check],
+      ["下次练习",spec.exercise]
+    ];
+    return {title:r.day+" · "+spec.name+" · 情境 "+(r.variant+1),rows};
+  }
+  function schedule(practice,day) {
+    // New topics aren't overdue. Keep unfinished work ahead of spaced practice.
+    const rank=["仍卡住","需要提示","本轮独立答出"];
+    return practice.filter(p=>p.last&&p.status!=="跨日变式已通过").map(p=>{
+      const due=p.last.result!=="independent" || p.last.day<day;
+      return {topic:p.topic,name:p.name,day:p.last.day,status:p.status,due,
+        action:!due?"隔天再练":p.last.result==="independent"?"换题复测":"再练一道"};
+    }).sort((a,b)=>Number(b.due)-Number(a.due)||rank.indexOf(a.status)-rank.indexOf(b.status)||a.day.localeCompare(b.day));
+  }
+  return {factTypes, bank, audit, plan, context, normalizeRecord, history, progress, same, topicsFor, followUp, reviewProbe, recap, schedule,
           isSensitive: value=>sensitive.test(value), requiresConfirmation: source=>claims.codeOnly.test(source)};
 })();
 

@@ -2,7 +2,7 @@
 
 给**有项目经历、正在找实习或校招工作的计算机专业学生**。从一笔提交、一页实验报告或一句简历出发，找出你实际做过的工作，写清证据，再练面试官最可能追问的部分。
 
-**[下载离线练习室](https://github.com/dominciyue/resume_skill/releases/latest/download/offer-helper-lab.html)**　·　**[下载 Skill](https://github.com/dominciyue/resume_skill/releases/latest/download/offer-helper.zip)**　·　[看学生项目示例](examples/campus.md)　·　[看一页简历](examples/resume.pdf)
+**[直接试用，无需安装](https://dominciyue.github.io/resume_skill/)**　·　[下载离线练习室](https://github.com/dominciyue/resume_skill/releases/latest/download/offer-helper-lab.html)　·　[下载 Skill](https://github.com/dominciyue/resume_skill/releases/latest/download/offer-helper.zip)　·　[反馈一个卡点](https://github.com/dominciyue/resume_skill/issues/5)
 
 ## 先试一句
 
@@ -10,11 +10,13 @@
 
 三个人的课程设计，能确认的是自己开发了选课后端，做过 JMeter 模拟测试。这时可以写「在三人课程项目中开发选课模块后端，用 JMeter 模拟 200 并发选课」。下一步就练「两个人同时选最后一个名额，失败的一方如何知道结果？」
 
-**想现在自己试**，下载 `offer-helper-lab.html`，用现代浏览器打开。可切换后端选课、前端看板、AI 检索三个教学案例。点「新建项目」使用自己的材料。练习室使用本地规则和自评，无需账号、联网或安装依赖。
+**给自己 3 分钟**，选一个虚构项目，检查改写，再点「试答一题」。[后端选课](https://dominciyue.github.io/resume_skill/#backend) · [前端看板](https://dominciyue.github.io/resume_skill/#frontend) · [AI 文档检索](https://dominciyue.github.io/resume_skill/#ai)
+
+练习室用浏览器本地规则和自评，无需账号。网页版从 GitHub Pages 加载，输入内容在本页处理。想全程断网，可下载 `offer-helper-lab.html` 用浏览器打开。点「新建项目」再换成自己的脱敏材料。[看学生项目示例](examples/campus.md) · [看一页简历](examples/resume.pdf)
 
 **投不同岗位时**，把脱敏 JD 粘到「简历体检」。例如岗位要求 MySQL 和 Redis，材料只确认了 MySQL，练习室会把对应的个人工作排在前面，标出 Redis 缺口。点证据旁的练习按钮，就能从那项工作开始面试。
 
-[![离线练习室将岗位要求对应到项目证据，并标出待确认的出勤条件和缺少的技术经历。](examples/lab.png)](examples/campus.md)
+[![选课示例把 JMeter 模拟与在线人数分开，标出没有依据的 80% 和缺少的 Redis 经历。](examples/lab.png)](https://dominciyue.github.io/resume_skill/#backend)
 
 **想让 AI 读代码、理解上下文并跟着回答追问**，安装下面的 Skill，直接发一段话。无需先建库或准备完整简历。
 
@@ -38,7 +40,8 @@
 1. **项目证据**。导入 Git 报告，点选实现或测试位置，先记为「待核实」。确认个人分工后再改类型并勾选核对。写了测试、执行过测试、这次执行通过分别需要依据。修改事实或出处后要重新确认。
 2. **简历体检**。每次贴一个项目。练习室会标出原句和部分常见等义写法，改写稿保留证据原文。把同条件前后值填在口径栏。例如 80% 到 90% 相差 10 个百分点，相对提升 12.5%。可复算部分时间、速率、百分率和倍数。缺少可比数据时，先写清做过的工作。
 3. **岗位核对**。选填 JD，建议每项一行，最多 6000 字。资格、职责与技能、加分项分别显示。展开待核对原句可以找回遗漏的技术和限制条件。只按常见技术词提供线索，分工、熟练度和资格仍需本人核实。已有练习记录时修改 JD 会切换版本。
-4. **面试复练**。从证据或风险点进入 17 个考点、51 个情境。写下首答后点「根据回答追问」，试着解释自己刚才下的结论。补答后对照两次回答和复核方法，按首答自评。上次答案在看提示或结束作答后才出现。切换岗位、阶段或简历版本时分开统计。关闭前按需「导出进度」，下次导入继续。
+4. **控制篇幅**。选 60、105 或 150 字，包含标点、空格和换行。按当前顺序尝试放入每条完整事实，保留「模拟」「仅参与讨论」等限定。放不下的可以展开查看，适当精简后再试。
+5. **面试复练**。从证据或风险点进入 17 个考点、51 个情境。写下首答后点「根据回答追问」，补答后按首答自评。打开「查看复盘卡」能单独保存本题、两次回答和复核方法。卡住时立即换题，独立答出后隔天再练。隔天复测前看同考点的旧卡会记为借助提示。岗位、阶段和简历版本分别统计。关闭前用「导出进度」保留记录，下次导入继续。
 
 例如，回答「召回变好，所以最终答案一定更准」时，练习室会追问最终任务的验证结果。离线规则只负责选题和记录，无法判断技术答案是否正确。想结合代码深入追问，可交给 Skill。[查看 v1.4 的盲测结果、失败案例与限制](docs/validation-v1.4.md)。
 
@@ -91,7 +94,7 @@ python scripts/git_evidence.py https://github.com/owner/repo/pull/18 --login use
 ## 数据、费用与限制
 
 - 本项目按 MIT 许可提供，不需要单独注册账号。所用 AI 工具可能有订阅、调用费用和权限限制。仅使用练习室或在对话中体检、改写、面试，无需 Python。可选的 [Git 工具](offer-helper/skills/offer-helper/scripts/git_evidence.py) 需要 Python 3.9+，读取本地仓库另需 Git。
-- **练习室不自动保存或上传材料**。导出的体检报告及进度文件是明文，包含简历原句、事实和选填的 JD，进度另含答题摘要。只保存选用的 Git 来源，不保存整份 Git 报告。换版保留旧版答题摘要，需要保留旧版原文或 JD 时请先单独导出。
+- **练习室不自动保存或上传材料**。导出的体检报告及进度文件是明文，包含简历原句、事实和选填的 JD，进度另含答题摘要。复盘卡包含本人填入的回答要点和自评，请私密保管。只保存选用的 Git 来源，不保存整份 Git 报告。换版保留旧版答题摘要，需要保留旧版原文或 JD 时请先单独导出。
 - **先脱敏再使用。** 文件存到本地时，输入和工具读取的内容仍可能由所选模型服务处理。请隐去电话、住址和公司内部信息，不发送密码、令牌、未获准分享的代码或他人简历。检索 GitHub 时会访问对应服务。
 - 体检默认只在对话里展示。使用私有持久目录时，经历库在 `~/offer-helper-data/profile.md`，简历在同一目录。选择保存的复练摘要在 `interviews/` 下，每轮一份。可自行备份、修改或删除对应文件。聊天记录和云端数据需按所用服务单独管理。
 - 没有持久目录时，复制 Markdown 摘要留存，下次粘贴即可继续。无法直接生成 PDF 时拿到 HTML 后按[导出指南](offer-helper/skills/offer-helper/references/export-guide.md)打印。
@@ -99,13 +102,15 @@ python scripts/git_evidence.py https://github.com/owner/repo/pull/18 --login use
 
 ## 试用与贡献
 
-最有帮助的反馈是**哪一句判断错了，或你在哪一步停下了**。[提交脱敏反馈](https://github.com/dominciyue/resume_skill/issues/new/choose) · [试用任务与记录方式](docs/pilot.md) · [验收场景](tests/acceptance.md)
+正在邀请准备实习或校招的同学试用。只用示例也可以。**哪一句判断错了，或你在哪一步停下了？** [留一句反馈](https://github.com/dominciyue/resume_skill/issues/5) · [报告问题](https://github.com/dominciyue/resume_skill/issues/new/choose) · [试用任务](docs/pilot.md) · [验收场景](tests/acceptance.md)
+
+GitHub 留言公开，请勿贴简历、仓库资料、作答原文或进度文件。
 
 开发者可用 Python 3.9+、Git 和 Node.js 20+ 在仓库根目录运行以下命令。
 
 ```sh
 python -m unittest discover -s tests -v
-node --test tests/coach.test.cjs tests/claims.test.cjs tests/job.test.cjs
+node --test tests/coach.test.cjs tests/claims.test.cjs tests/job.test.cjs tests/practice.test.cjs
 python tools/build_release.py
 ```
 

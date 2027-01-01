@@ -17,6 +17,7 @@
   const outcome = {independent:"独立答出", hint:"借助提示", gap:"还没说清"};
   const demos = [
     {context:{project:"教务选课系统",role:"Java 后端",stage:"校招",version:"A"},
+     jd:"熟悉 MySQL 与并发控制。用过 Redis 优先。",
      resume:"主导教务系统上线，支撑 200 人同时在线选课。\n用 MySQL 乐观锁防止超选，接口性能提升 80%。",
      facts:[
        {type:"本人动作",text:"在三人课程项目中开发选课模块后端",source:"项目分工表 · 选课模块"},
@@ -24,18 +25,51 @@
        {type:"模拟测试",text:"用 JMeter 模拟 200 并发选课",source:"本人压测笔记 · 场景 2",basis:"课程环境，线程组设置为 200"},
      ]},
     {context:{project:"校园活动看板",role:"前端开发",stage:"实习",version:"A"},
+     jd:"使用 React 开发交互页面。了解性能优化。每周到岗三天。",
      resume:"独立负责全部前端，首屏耗时减少 60%。\n在 React 列表中处理旧请求覆盖筛选结果的问题。",
      facts:[
        {type:"本人动作",text:"在 React 列表中处理旧请求覆盖筛选结果的问题",source:"活动列表 PR · 第 2 次提交"},
        {type:"团队成果",text:"团队完成后台及可视化大屏",source:"答辩报告"},
        {type:"待核实",text:"首屏耗时减少 60%",source:"旧简历，缺对照记录"}]},
     {context:{project:"课程资料检索",role:"算法工程",stage:"校招",version:"A"},
+     jd:"实现文档检索与问答评测。熟悉 Python 和 RAG。",
      resume:"主导大模型训练，线上准确率达到 98%。\n对课程文档做分段和向量检索。",
      facts:[
        {type:"本人动作",text:"对课程文档做分段和向量检索",source:"课程作业 · 检索模块"},
        {type:"模拟测试",text:"在离线评测中测得 Recall@5 为 82%",source:"评测报告 · 表 1",basis:"50 个标注问题，41 个在前五条命中"},
        {type:"团队成果",text:"队友负责调用现成模型生成回答",source:"项目分工记录"}]},
   ];
+  const tracks=[
+    ["backend","后端","concurrency","200 并发是模拟压测，能写成 200 人同时在线吗？"],
+    ["frontend","前端","frontend","团队做的看板，哪些功能能写成自己独立完成？"],
+    ["ai","AI 检索","retrieval","前五条检索命中率 82%，能写成回答准确率吗？"]
+  ];
+  const demoIndex=()=>demos.findIndex(d=>d.context.project===data.context.project);
+  let exampleResume="";
+  function replacedExample() {
+    return data.demo && data.resume.trim()!==exampleResume.trim();
+  }
+  function switchExample(index) {
+    if(!replaceOK())return;
+    $("examples").close();
+    setData(fromExample(index),"audit");
+  }
+  tracks.forEach((t,i)=>$("directions").append(button(t[1],()=>{
+    if(demoIndex()!==i)switchExample(i);
+  })));
+  function renderStarter() {
+    const index=demoIndex();
+    $("starter").hidden=!data.demo || index<0 || current!=="audit" || replacedExample();
+    if($("starter").hidden)return;
+    const [,,topic,reason]=tracks[index];
+    $("exampleReason").textContent=reason;
+    [...$("directions").children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
+    $("startPractice").textContent="试答一题 · "+Coach.progress(data.context,data.history,topic).next;
+    $("startPractice").onclick=()=>{
+      selected=topic;focus="";navigate("drill");
+      $("qNote").focus();
+    };
+  }
   function fromExample(index) {
     return {...JSON.parse(JSON.stringify(demos[index])), history:[], demo:true};
   }
@@ -74,8 +108,15 @@
   function setData(next, view) {
     beforeEdit=null;
     data = next; dirty = false; git = null; selected = ""; focus = "";
+    exampleResume=demos[demoIndex()]?.resume??data.resume;
     $("resume").value = data.resume;
     $("jd").value=data.jd||"";
+    $("limit").querySelector("[data-custom]")?.remove();
+    if(data.maxChars && ![60,105,150].includes(data.maxChars)){
+      const extra=new Option(data.maxChars+" 字",String(data.maxChars));
+      extra.dataset.custom="";$("limit").add(extra);
+    }
+    $("limit").value=String(data.maxChars??"");
     resetAnswer(); renderGit(); renderFacts(); syncHeader(); navigate(view);
   }
   function target(isNew, report = null, resume = "") {
@@ -90,6 +131,10 @@
     $("settings").showModal();
   }
   $("fresh").onclick = () => { if (replaceOK()) target(true); };
+  $("adopt").onclick = () => {
+    const text=data.resume.replace(exampleResume,"").trim();
+    if(replaceOK())target(true,null,text);
+  };
   $("edit").onclick = () => target(false);
   $("contextForm").onsubmit = event => {
     event.preventDefault();
@@ -111,10 +156,7 @@
     }
   };
   $("demo").onclick = () => $("examples").showModal();
-  demos.forEach((d,i) => $("sampleButtons").append(button(d.context.role+" · "+d.context.project, () => {
-    if (!replaceOK()) return;
-    $("examples").close(); setData(fromExample(i),"audit");
-  })));
+  demos.forEach((d,i) => $("sampleButtons").append(button(d.context.role+" · "+d.context.project,()=>switchExample(i))));
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
 
   function renderFacts() {
@@ -174,10 +216,6 @@
     }
   });
   function editText(key) {
-    if(key==="resume" && data.demo && !$("resume").value.trim()) {
-      data.facts=[]; data.history=[]; renderFacts();
-      notify("示例依据已清空。请新建项目，再录入你的材料。");
-    }
     const clean=s=>(s||"").trim().replace(/[ \t]+/g," ");
     if(data.history.some(r=>Coach.same(r.context,data.context)) && clean(data[key])!==clean($(key).value)) {
       beforeEdit={context:data.context,resume:data.resume,jd:data.jd};
@@ -197,6 +235,11 @@
   }
   $("resume").oninput=()=>editText("resume");
   $("jd").oninput=()=>editText("jd");
+  $("limit").onchange=()=>{
+    if($("limit").value)data.maxChars=Number($("limit").value);
+    else delete data.maxChars;
+    dirty=true;renderAudit();
+  };
   function detail(req) {
     const matches=req.evidence.map(e=>e.skill+" → "+e.ids.join("、"));
     if(req.missing.length && req.type!=="资格") matches.push(
@@ -236,25 +279,39 @@
       list.append(row);
     }
   }
+  function session() {
+    return replacedExample()?{...data,facts:[],jd:""}:data;
+  }
   function getPlan() {
-    return Coach.plan(data);
+    return Coach.plan(session());
   }
   function renderAudit() {
-    $("factCount").textContent = "核对项目证据（"+data.facts.filter(f=>f.text.trim()).length+"）";
+    renderStarter();
+    $("adoptBox").hidden=!replacedExample();
+    $("factCount").disabled=replacedExample();
+    $("jd").disabled=replacedExample();
+    $("factCount").textContent = "核对项目证据（"+session().facts.filter(f=>f.text.trim()).length+"）";
     const issues=$("issues"), counts=$("counts"), sources=$("sources");
     [issues,counts,sources].forEach(n=>n.replaceChildren());
     $("copy").disabled=true; $("report").disabled=true;
     $("jobPanel").hidden=true;
+    $("omitted").hidden=true;$("omittedLines").replaceChildren();$("length").textContent="";
     $("draft").textContent="从项目证据中填写已确认的事实。";
     let plan;
     try { plan=getPlan(); } catch(e) {
       issues.append(el("p",data.resume.trim()?e.message:"贴一段项目经历，从最怕被追问的地方开始。","notice"));return;
     }
     for (const [risk,num] of Object.entries(plan.counts)) counts.append(el("span",risk+" "+num,"badge "+risk));
-    $("report").disabled=false;
+    $("report").disabled=replacedExample();
     renderJob(plan);
     const draft=plan.draft.map(d=>d.text).join("\n");
-    $("draft").textContent=draft || "暂不生成正文。请先补充可用事实，或解决矛盾。";
+    $("draft").textContent=draft || (plan.omitted.length?"没有完整事实能放入当前字数。调高上限或精简证据原句。":"暂不生成正文。请先补充可用事实，或解决矛盾。");
+    $("length").textContent=plan.length+" 字 · 含标点、空格与换行";
+    if(plan.omitted.length){
+      $("omitted").hidden=false;
+      $("omittedTitle").textContent="因限字未放入的完整事实（"+plan.omitted.length+"）";
+      for(const item of plan.omitted)$("omittedLines").append(el("p",item.id+"　"+item.text,"row"));
+    }
     $("copy").disabled=!draft;
     for (const f of plan.facts) {
       const status=f.blocked.length?f.blocked.join(" · "):"";
@@ -287,7 +344,9 @@
       "仅为规则初筛，请核对每项事实。","","逐句核对"];
     for (const r of plan.rows) lines.push("第 "+r.line+" 行 / "+r.risk+"　"+r.text,
       ...r.issues.map(i=>i.reason), "对应证据 "+(r.evidence.join("、")||"待核实"),"追问　"+Coach.bank[r.topic].questions[0],"");
-    lines.push("有依据的改写稿",$("draft").textContent,"","事实与出处");
+    lines.push("有依据的改写稿 · "+plan.length+" 字",$("draft").textContent);
+    for(const f of plan.omitted)lines.push("因限字未放入　"+f.id+"　"+f.text);
+    lines.push("","事实与出处");
     for (const f of plan.facts) lines.push([f.id,f.type,f.text,f.source,f.basis,f.blocked.join("、")].filter(Boolean).join("　/　"));
     if(plan.job) {
       lines.push("","岗位要求与项目证据","仅按技术词提供线索，需另行核对实际任务及资格。");
@@ -410,16 +469,18 @@
         if(parsed.schema!=="offer-session/1" || !Array.isArray(parsed.facts)
            || typeof parsed.resume!=="string") throw new Error("请选择练习室导出的进度文件。");
         const ctx=Coach.context(parsed.context);
-        const checked=Coach.audit({context:ctx,facts:parsed.facts,resume:parsed.resume||"空",jd:parsed.jd});
+        const checked=Coach.audit({context:ctx,facts:parsed.facts,resume:parsed.resume||"空",jd:parsed.jd,maxChars:parsed.maxChars});
         const records=Coach.history(parsed.history);
         const next={context:ctx,history:records,resume:parsed.resume,jd:parsed.jd??"",demo:parsed.demo===true,
           facts:checked.facts.map(({type,text,source,basis,project,attested})=>({type,text,source,basis,project,attested}))};
+        if(parsed.maxChars!==undefined)next.maxChars=parsed.maxChars;
         if(!replaceOK()) return;
         setData(next,records.length&&next.resume?"drill":"audit"); notify("已导入本地进度。");
       }
     } catch(err) { notify(err instanceof SyntaxError||err instanceof TypeError?"文件格式不正确，请检查内容。":err.message); }
   };
   $("save").onclick=()=>run(()=>{
+    if(replacedExample())return notify("请先用当前文字新建项目，避免混入示例材料。");
     const facts=data.facts;
     const check=Coach.audit({...data,facts,resume:data.resume.trim()||"空"});
     if (Coach.isSensitive(data.resume)||check.facts.some(f=>f.blocked.includes("请先脱敏"))) throw new Error("内容中包含敏感字段，请先脱敏。");
@@ -430,8 +491,54 @@
   });
 
   function canSwitch() { return !$("qNote").value.trim() || confirm("当前回答还未记录。放弃草稿并继续吗？"); }
+  function practiceTopic(topic) {
+    if(!canSwitch())return;
+    resetAnswer();selected=topic;focus="";renderPractice();
+    $("qLabel").scrollIntoView({block:"nearest"});
+  }
+  function renderReview(scoped,practice) {
+    const last=scoped.at(-1);
+    $("recent").hidden=!last;
+    $("recapBody").replaceChildren();
+    if(last) {
+      $("recentTitle").textContent="最近一次 · "+Coach.bank[last.topic].name+" · "+outcome[last.result];
+      $("recentHelp").textContent=last.day===today()?"卡片只显示上一题。可以先试下一题，再回来对照。":
+        "隔天复测前查看同考点旧答，今天该考点会按看过提示记录。";
+      $("openRecap").onclick=()=>{
+        if(last.day!==today()){
+          reviewed.add(reviewKey(last.topic));
+          if(selected===last.topic && $("ratings").hidden) markReview();
+        }
+        const card=Coach.recap(last);
+        $("recapTitle").textContent=card.title;
+        $("recapBody").replaceChildren(...card.rows.map(([label,value])=>{
+          const n=div("row");n.append(el("small",label),el("p",value));return n;
+        }));
+        $("recapFile").onclick=()=>download("offer-review-"+last.day+".txt",
+          [card.title,...card.rows.map(([label,value])=>label+"　"+value)].join("\n"),"text/plain;charset=utf-8");
+        $("recapNext").onclick=()=>{$("recap").close();practiceTopic(last.topic);};
+        $("recap").showModal();
+      };
+    } else $("openRecap").onclick=null;
+    const rows=Coach.schedule(practice,today());
+    $("schedule").hidden=!rows.length;
+    $("queue").replaceChildren(...rows.map(item=>{
+      const n=div("row flex"),info=div("");
+      info.append(el("b",item.name),el("small",item.day+" · "+item.status));
+      n.append(info,item.due?button(item.action+" →",()=>practiceTopic(item.topic),"fine"):el("span",item.action,"badge"));
+      return n;
+    }));
+  }
+  const reviewed=new Set();
+  const reviewKey=topic=>JSON.stringify([data.context,topic,today()]);
+  function markReview() {
+    turn.hinted=true;
+    $("reviewed").hidden=false;
+    document.querySelector("[data-result=independent]").disabled=true;
+  }
   function resetAnswer() {
     turn=null;
+    $("reviewed").hidden=true;
     $("qNote").value="";$("qNote").readOnly=false;
     $("probeNote").value="";$("probeNote").readOnly=false;
     $("probeBox").hidden=true;$("probe").hidden=false;
@@ -448,7 +555,8 @@
     selected=item.topic;
     const spec=Coach.bank[selected];
     turn={topic:selected,variant:variant??item.variant,level:item.level,hinted:false};
-    if (seen.has(turnKey()) || scoped.some(r=>r.day===today()&&r.topic===selected&&r.variant===turn.variant&&r.hinted)) {
+    if(reviewed.has(reviewKey(selected)))markReview();
+    if (seen.has(turnKey()) || scoped.some(r=>r.day===today()&&r.topic===selected&&r.variant===turn.variant)) {
       $("reveal").onclick();
     }
     $("qLabel").textContent=spec.name+"　/　层级 "+item.level+"　·　情境 "+(turn.variant+1);
@@ -458,11 +566,7 @@
     $("prompt").textContent=spec.questions[turn.variant];
     $("criteria").textContent=spec.check;
     $("topics").replaceChildren(...plan.practice.map(p=>{
-      const b=button("",()=>{
-        if(!canSwitch())return;
-        resetAnswer();selected=p.topic;focus="";renderPractice();
-        $("qLabel").scrollIntoView({block:"nearest"});
-      },"topic"+(selected===p.topic?" active":""));
+      const b=button("",()=>practiceTopic(p.topic),"topic"+(selected===p.topic?" active":""));
       b.append(el("span",p.name),el("small",p.status));return b;
     }));
     const last=$("previous");
@@ -481,7 +585,8 @@
     }));
     if(!scoped.length) $("tests").append(el("small","尚未完成自评。"));
     $("undo").disabled=!scoped.length;
-    showReview(turn.hinted);
+    renderReview(scoped,plan.practice);
+    showReview(!$("guide").hidden);
   }
   function showReview(visible) {
     document.querySelectorAll(".review").forEach(n=>n.hidden=!visible);
@@ -535,7 +640,8 @@
     if($("ratings").hidden)return;
     const record=Coach.normalizeRecord({...turn, context:data.context,day:today(),result:b.dataset.result,note:$("qNote").value});
     data.history=Coach.history([...data.history,record]);beforeEdit=null;dirty=true;
-    resetAnswer();renderPractice();notify("已记录到当前页面。下一题已换情境。");
+    resetAnswer();renderPractice();$("recent").scrollIntoView({block:"nearest"});
+    notify("本题已记录。可查看复盘卡，或直接试下一题。");
   }));
   function navigate(view) {
     if(current==="drill" && view!=="drill"){
@@ -544,6 +650,7 @@
     }
     const sameTurn=current==="drill"&&view==="drill"&&turn;
     current=view;
+    renderStarter();
     for(const id of ["audit","project","drill"]) $(id).hidden=view!==id;
     document.querySelectorAll("nav [data-view]").forEach(b=> b.setAttribute("aria-current",b.dataset.view===view?"step":"false"));
     if(view==="audit")renderAudit();
@@ -551,5 +658,6 @@
     window.scrollTo(0,0);
   }
   document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>navigate(b.dataset.view));
-  setData(data, "audit");
+  const track=tracks.findIndex(([key])=>location.hash==="#"+key);
+  setData(track<0?data:fromExample(track), "audit");
 })();
